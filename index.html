@@ -50,8 +50,8 @@ p {margin: 0 0 1.1em;}
 @font-face {font-family: Narrow; src: url(narrow.woff2) format("woff2"); font-weight: 700; font-display: swap;}
 /* titles are printed twice. the grey copy slips further out of line as the bleed goes up */
 .dbl {display: inline; font: 700 32px/1.12 Narrow, "Arial Narrow", Arial, sans-serif; letter-spacing: -.01em; margin: 0; text-shadow: calc(var(--slip, 3px) * -.45) var(--slip, 3px) 0 var(--ghost, #6e6e6e); overflow-wrap: anywhere;}
-.cap {position: absolute; top: 3%; bottom: 3%; right: 1.4%; z-index: 3; max-width: 46%; writing-mode: vertical-rl; text-orientation: sideways; transform: rotate(180deg); color: #fff; font: 15px/1.15 "Arial Narrow", Arial, sans-serif; pointer-events: none; text-align: left; filter: drop-shadow(0 0 2px #000);}
-.cap.other {right: auto; left: 1.4%;}
+.cap {position: absolute; top: 3%; bottom: 3%; left: 1.4%; z-index: 3; max-width: 46%; writing-mode: vertical-rl; text-orientation: sideways; transform: rotate(180deg); color: #fff; font: 15px/1.15 "Arial Narrow", Arial, sans-serif; pointer-events: none; text-align: left; filter: drop-shadow(0 0 2px #000);}
+.cap.other {left: auto; right: 1.4%;}
 .cap .dbl {font-size: clamp(17px, 2.1vw, 30px); text-shadow: calc(var(--slip, 3px) * -1) calc(var(--slip, 3px) * -.45) 0 var(--ghost, #8a8a8a);}
 @media (max-width: 720px) {.cap {font-size: 0;} .cap .dbl {font-size: 15px;}}
 /* full screen: the real thing where the browser has it, a page-filling version where it does not (iPhone) */
@@ -148,6 +148,8 @@ p {margin: 0 0 1.1em;}
 .sl output {text-align: right; font-variant-numeric: tabular-nums;}
 .deck .sl, #vis .sl {min-height: 32px;}
 .sl.off {opacity: .4;}
+.sl span[data-key]::after {content: attr(data-key); margin-left: 6px; font-size: 11px; color: #9a9a9a;}
+@media (pointer: coarse) {.sl span[data-key]::after {content: none;}}
 .sl.off input {cursor: default;}
 .t {font-variant-numeric: tabular-nums; font-size: 14px;}
 #vis {padding: 4px 8px 12px 0; border-bottom: 1px solid #2c2c2c;}
@@ -447,7 +449,7 @@ function put(r, t = 0, keep) {
 }
 /* press play with some bleed already on, and both paintings start */
 function open() { const v = val.blend, u = under, s = startAt || [0, 0]; startAt = null; put(pick, s[0]); if (v) put(u, s[1], v); }
-function off(n) { const d = decks[n]; gliding = 0; d.stop(); d.up = false; const o = ups()[0]; if (o) blend(o.n * 100); else { pick = d.r; word = 'last'; blend(0); } state(); }
+function off(n) { const d = decks[n]; gliding = 0; clearDeck(n); d.stop(); d.up = false; const o = ups()[0]; if (o) blend(o.n * 100); else { pick = d.r; word = 'last'; blend(0); } state(); }
 function state() {
   const u = ups(), n = u.length; $('#screen').classList.toggle('idle', !n); $('#rail').classList.toggle('open', more && !phone.matches); $('#cover').hidden = !!n; $('#cover2').hidden = !!n; $('#cover').style.cssText = ''; paintCover(); $('#cover2').style.cssText = cloth(under); look(); $('#cover').setAttribute('aria-label', 'play ' + pick.title);
   decks.forEach((d, i) => { d.view.hidden = !d.up; $('#d' + i).hidden = !d.up; });
@@ -459,7 +461,7 @@ function state() {
   const mk = A('made', 'readymade') + (made ? A('raw', 'back to raw') : '') + (made || n === 2 ? A('keep', said || 'keep it') : '');
   $('#acts').innerHTML = n === 0 ? A('play', 'play') + A('other', 'another one') + mk + A('more', more ? 'closing' : 'opening') + A('full', 'full screen') + `<span class="t">${mmss(pick.secs)}</span>`
     : A('other', n === 1 ? 'another one on top' : 'another one') + (n === 2 ? A('glide', gliding ? 'hold it there' : 'slow bleed') : '') + u.map(d => A('off' + d.n, 'take ' + esc(short(d.r)) + ' off')).join('') + mk + A('more', more ? 'closing' : 'opening') + A('full', 'full screen');
-  side(); fills(); tick();
+  hints(); side(); fills(); tick();
 }
 /* readymade: every slider at once, by chance. ranges are weighted so the sound never drops out and there is usually a picture left */
 let made = false, kept = []; try { kept = JSON.parse(localStorage.getItem('dbv-kept') || '[]'); } catch (e) {}
@@ -472,7 +474,7 @@ function address() {
 const spell = (id, h) => { const m = h.split('-'), n = c => { const r = RELEASES.find(x => x.code === c); return r ? r.code : '?'; }; return `readymade ${id}, ${m[2] !== '0' ? n(m[2]) + ' over ' : ''}${n(m[1])}`; };
 let startAt = null;
 function reopen(h) {
-  const m = h.split('-'), a = RELEASES.find(x => x.code === m[1]), b = RELEASES.find(x => x.code === m[2]), v = m[3] || ''; if (!a) return;
+  allOff(false); const m = h.split('-'), a = RELEASES.find(x => x.code === m[1]), b = RELEASES.find(x => x.code === m[2]), v = m[3] || ''; if (!a) return;
   ups().forEach(d => { d.stop(); d.up = false; }); pick = a; if (b) under = b; word = 'readymade'; made = true; startAt = [parseInt(v.slice(0, 2), 36) || 0, parseInt(v.slice(2, 4), 36) || 0];
   val.mode = MODES[+v[4]] || 'normal'; $('#mode').textContent = 'over: ' + val.mode;
   IDS().forEach((id, i) => { const n = parseInt(v.slice(5 + i * 2, 7 + i * 2), 36), e = $('#' + id); if (isNaN(n) || id === 'both') return; e.value = n; if (id === 'blend') blend(b ? n : 0); else { $('output', e.closest('.sl')).textContent = n; if (e.closest('.deck')) { const d = decks[+id.slice(-1)]; d.p[e.closest('.sl').dataset.k] = n; } else val[id] = n; } });
@@ -504,7 +506,7 @@ function readymade() {
 $('#under').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const k = b.dataset.act;
   if (b.dataset.pp) decks[b.dataset.pp].toggle();
-  else if (k === 'play') open(); else if (k === 'glide') glide(); else if (k === 'made') readymade(); else if (k === 'keep') { if (!said) keepIt(); } else if (k === 'raw') { $('#reset').click(); made = false; state(); } else if (k === 'more') { more = !more; state(); $('#rail').scrollTop = 0; }
+  else if (k === 'play') open(); else if (k === 'glide') glide(); else if (k === 'made') { allOff(false); readymade(); } else if (k === 'keep') { if (!said) keepIt(); } else if (k === 'raw') { allOff(false); $('#reset').click(); made = false; state(); } else if (k === 'more') { more = !more; state(); $('#rail').scrollTop = 0; }
   else if (k === 'other') { if (ups().length) put(chance()); else { under = pick; pick = chance(); word = 'or'; startAt = null; state(); } }
   else if (k && k !== 'full') off(+k.slice(3));
 });
@@ -572,7 +574,7 @@ function page() {
   else if (h) { const g = h === 'group-shows'; s = `<h1 class="dbl">${g ? 'group shows' : 'releases'}</h1><p><button class="a" id="fin">${finished ? 'before the opening' : 'after the opening'}</button></p><br><div id="wall" class="${g ? 'show' : ''}${finished ? ' finished' : ''}">${RELEASES.filter(r => !g || r.show).map((r, i) => canvas(r) + (!g && i === 6 ? GOODS : '')).join('')}</div>`; }
   P.innerHTML = s; fills(); tick();
 }
-/* full screen. esc, f, a double click, or a tap on a phone comes back to the controls. the pads' keys keep working in there */
+/* full screen. esc, enter, a double click, or a tap on a phone comes back to the controls. the pads' keys keep working in there */
 const stage = $('#stage'), isFull = () => document.fullscreenElement === stage || stage.classList.contains('wide');
 function full(on) {
   document.activeElement?.blur();
@@ -585,7 +587,6 @@ stage.addEventListener('dblclick', e => { if (!e.target.closest('#cover')) full(
 stage.addEventListener('pointerup', e => { if (e.pointerType === 'touch' && isFull() && !e.target.closest('#cover')) { e.preventDefault(); full(false); } });
 let rest = 0; const wake = () => { stage.classList.remove('still'); clearTimeout(rest); if (isFull()) rest = setTimeout(() => stage.classList.add('still'), 2000); };
 stage.addEventListener('pointermove', wake); document.addEventListener('fullscreenchange', wake);
-addEventListener('keydown', e => { if (e.target.tagName === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'Escape' && isFull()) full(false); else if (e.key === 'f') full(!isFull()); });
 const up = () => { if ($('#under').getBoundingClientRect().bottom < 200) $('#top').scrollIntoView(); };
 $('#page').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const r = by[b.dataset.id];
@@ -605,8 +606,86 @@ $('#page').addEventListener('input', e => { const i = e.target;
   if (i.tagName === 'TEXTAREA' && i.closest('.plate')) { const p = i.closest('.plate'), r = by[p.dataset.id]; const k = +p.dataset.k, old = inStill(r, k), lines = i.value ? i.value.split('\n') : []; r.foot = r.foot.filter(f => !old.includes(f)).concat(lines.map((t, j) => [old[j] ? old[j][0] : Math.round((k + .5 + j * .12) / 6 * r.secs), t])).sort((a, b) => a[0] - b[0]); (mine.foot = mine.foot || {})[r.id] = r.foot; keep(); }
 });
 addEventListener('hashchange', () => { page(); if (location.hash.startsWith('#readymade-')) reopen(location.hash.slice(1)); else if (location.hash) $('#page').scrollIntoView(); });
-addEventListener('keydown', e => { if (e.target.tagName === 'TEXTAREA') return; if (e.key === ' ' && !/INPUT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); const d = main(); if (d) d.toggle(); else open(); }
-  if (!e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) { const k = (/^Digit/.test(e.code) ? e.code.slice(5) : e.key).toLowerCase(), u = ups(); KEYS.forEach((s, j) => { const i = s.indexOf(k); if (i >= 0 && (u[j] || !u.length && !j)) hit(u[j] ? u[j].n : -1, i, e.shiftKey); }); } });
+/* ---------- the keyboard, played by position on a US layout ----------
+   left hand is the first release, right hand is the one on top. hold an effect and it comes in, let go and it springs back.
+   with shift it stays on until you press it again. up and down change how hard the held one hits */
+const setTo = (id, v) => { const i = $('#' + id); if (!i || i.disabled) return; i.value = v; i.dispatchEvent(new Event('input', {bubbles: true})); };
+const EFFECTS = { // key: [slider, how far, seconds in, seconds out]. a slider ending in * belongs to the release on that hand
+  KeyA: ['underwater*', 75, .12, .3, 0], KeyS: ['lows*', 75, .12, .3, 0], KeyD: ['room*', 85, .08, .5, 0], KeyF: ['echo*', 80, .08, .5, 0], KeyT: ['speed*', 50, .4, .3, 0], Digit5: ['volume*', 0, .04, .04, 0],
+  KeyJ: ['underwater*', 75, .12, .3, 1], KeyK: ['lows*', 75, .12, .3, 1], KeyL: ['room*', 85, .08, .5, 1], Semicolon: ['echo*', 80, .08, .5, 1], KeyY: ['speed*', 50, .4, .3, 1], Digit6: ['volume*', 0, .04, .04, 1],
+  KeyZ: ['melt', 60, .12, .4], KeyX: ['expose', 60, .05, .3], KeyC: ['dye', 120, 0, 0], KeyV: ['photocopy', 100, .08, .2], KeyB: ['negative', 100, .04, .04], KeyN: ['cut', 85, 0, 0], KeyM: ['window', 70, .15, .25]};
+const LOOPS = {KeyG: 0, KeyH: 1}, down = new Set(), stuck = new Set(), live = {}, home = {}, ramps = {}; let loopLen = 1, last = null;
+const slot = c => { const f = EFFECTS[c], d = f[4] === undefined ? null : ups()[f[4]]; return f[4] === undefined ? f[0] : d ? f[0].replace('*', d.n) : null; };
+function ramp(id, to, secs, done) {
+  clearInterval(ramps[id]); const from = +$('#' + id).value, t0 = performance.now(), go = () => { const k = secs ? Math.min(1, (performance.now() - t0) / 1000 / secs) : 1; setTo(id, Math.round(from + (to - from) * k)); if (k === 1) { clearInterval(ramps[id]); if (done) done(); } };
+  ramps[id] = setInterval(go, 25); go();
+}
+function hold(c) {
+  const id = slot(c), i = id && $('#' + id); if (!i || i.disabled) return; const f = EFFECTS[c]; live[c] = id; last = c;
+  if (!(id in home)) home[id] = +i.value;
+  if (id === 'dye') { clearInterval(ramps.dye); let v = home.dye || 20 + Math.random() * 300; ramps.dye = setInterval(() => { v = (v + f[1] * .04) % 360; setTo('dye', Math.max(1, Math.round(v))); }, 40); return; }
+  ramp(id, id === 'window' && home.window >= 20 ? 0 : f[1], f[2]);
+}
+function letGo(c) {
+  const id = live[c]; if (!id) return; delete live[c]; if (last === c) last = null;
+  if (Object.values(live).includes(id) || !(id in home)) return;
+  ramp(id, home[id], EFFECTS[c][3], () => { delete home[id]; });
+}
+const looped = {};
+function loopKey(c, on) { const d = on ? ups()[LOOPS[c]] : looped[c]; if (!d) return; if (on) looped[c] = d; else delete looped[c]; const t = d.pos(); d.loop = on ? [t, t + loopLen, loopLen] : null; if (on) last = c; else if (last === c) last = null; draw(d.n); }
+/* every lock off. springs = false leaves the sliders where they are, for when something else is about to move them */
+function allOff(springs = true) {
+  Object.keys(LOOPS).forEach(c => { if (down.has(c) || stuck.has(c)) loopKey(c, false); }); stuck.clear(); down.clear();
+  if (springs) Object.keys(live).forEach(letGo); else { Object.keys(ramps).forEach(k => clearInterval(ramps[k])); for (const o of [live, home]) Object.keys(o).forEach(k => delete o[k]); last = null; }
+}
+/* a release coming off takes its own effects with it, and leaves the other one's alone */
+function clearDeck(n) { const mineToo = c => { stuck.delete(c); down.delete(c); };
+  Object.keys(looped).forEach(c => { if (looped[c].n === n) { loopKey(c, false); mineToo(c); } }); Object.keys(live).forEach(c => { if (/\d$/.test(live[c]) && +live[c].slice(-1) === n) { letGo(c); mineToo(c); } }); }
+/* the arrows glide for as long as they are down */
+const arrows = new Set(); let glideAt = {}, tock = 0;
+setInterval(() => { const now = performance.now(), dt = Math.min(.1, (now - tock) / 1000); tock = now; if (!arrows.size) return;
+  const move = (id, by) => { const i = $('#' + id); if (glideAt[id] === undefined) glideAt[id] = +i.value; const v = glideAt[id] = Math.max(+i.min, Math.min(+i.max, glideAt[id] + by)); if (Math.round(v) !== +i.value) setTo(id, Math.round(v)); };
+  const x = arrows.has('ArrowRight') - arrows.has('ArrowLeft'), y = arrows.has('ArrowUp') - arrows.has('ArrowDown');
+  if (x) move('blend', x * 55 * dt); if (y) { if (last && EFFECTS[last] && live[last]) push(last, y * 70 * dt); else if (!last) move('window', y * 70 * dt); }
+}, 25);
+function push(c, by) { const f = EFFECTS[c], id = live[c], i = $('#' + id); if (id === 'dye') { f[1] = Math.max(20, Math.min(720, f[1] + by * 4)); return; }
+  clearInterval(ramps[id]); f[1] = Math.max(+i.min, Math.min(+i.max, f[1] + by)); setTo(id, Math.round(f[1])); }
+const over = by => { val.mode = MODES[(MODES.indexOf(val.mode) + by + MODES.length) % MODES.length]; $('#mode').textContent = 'over: ' + val.mode; look(); };
+const act = k => { const b = $('#acts [data-act="' + k + '"]'); if (b) b.click(); };
+const pace = by => { const b = $('#both'), v = by ? Math.max(50, Math.min(150, +b.value + by * (+b.step > 5 ? +b.step : 5))) : 100; setTo('both', v); };
+const PRESS = {
+  Space: sh => { const u = ups(); if (sh && u.length) { const on = u.some(d => d.playing); u.forEach(d => { if (d.playing === on) d.toggle(); }); } else if (u.length) main().toggle(); else open(); },
+  Enter: () => full(!isFull()), Escape: () => { if (isFull()) full(false); }, Backquote: () => act('more'), Backspace: () => { allOff(false); $('#reset').click(); made = false; state(); },
+  Minus: sh => { if (!sh) act('glide'); else if (ups()[0]) off(ups()[0].n); }, Equal: sh => { if (!sh) act('other'); else if (ups()[1]) off(ups()[1].n); },
+  Backslash: () => { allOff(false); readymade(); }, Quote: () => { if (!said && (made || ups().length === 2)) keepIt(); }, Comma: () => over(-1), Period: () => over(1), Slash: () => $('#tc').click()};
+const PADS = [['Digit1', 'Digit2', 'Digit3', 'Digit4', 'KeyQ', 'KeyW', 'KeyE', 'KeyR'], ['Digit7', 'Digit8', 'Digit9', 'Digit0', 'KeyU', 'KeyI', 'KeyO', 'KeyP']];
+addEventListener('keydown', e => {
+  const t = e.target, c = e.code; if (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT' && t.type !== 'range' || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (/^(Space|Enter)$/.test(c) && t.matches && t.matches('button, a, label') || /^Arrow/.test(c) && t.type === 'range') return;
+  if (/^Arrow/.test(c)) {
+    if (!isFull() && $('#under').getBoundingClientRect().bottom < 60) return;
+    e.preventDefault(); if (e.repeat) return;
+    if (e.shiftKey && /Left|Right/.test(c)) { setTo('blend', c === 'ArrowRight' ? 100 : 0); return; }
+    if (last in LOOPS && /Up|Down/.test(c)) { loopLen = Math.max(.5, Math.min(8, loopLen * (c === 'ArrowUp' ? 2 : .5))); const d = looped[last]; if (d && d.loop) { d.loop = [d.loop[0], d.loop[0] + loopLen, loopLen]; draw(d.n); } return; }
+    glideAt = {}; arrows.add(c); return;
+  }
+  if (c === 'BracketLeft' || c === 'BracketRight') { e.preventDefault(); if (e.shiftKey) pace(0); else pace(c === 'BracketLeft' ? -1 : 1); return; }
+  if (PRESS[c]) { e.preventDefault(); if (!e.repeat) PRESS[c](e.shiftKey); return; }
+  if (c in EFFECTS || c in LOOPS) {
+    e.preventDefault(); if (e.repeat || down.has(c)) return; const on = c in LOOPS ? () => loopKey(c, true) : () => hold(c), un = c in LOOPS ? () => loopKey(c, false) : () => letGo(c);
+    if (stuck.has(c)) { stuck.delete(c); un(); return; } if (e.shiftKey) stuck.add(c); else down.add(c); on(); return;
+  }
+  const u = ups(); PADS.forEach((s, j) => { const i = s.indexOf(c); if (i < 0) return; e.preventDefault(); if (!e.repeat && (u[j] || !u.length && !j)) hit(u[j] ? u[j].n : -1, i, e.shiftKey); });
+});
+addEventListener('keyup', e => { const c = e.code; arrows.delete(c); if (!down.delete(c)) return; if (c in LOOPS) loopKey(c, false); else letGo(c); });
+addEventListener('blur', () => { arrows.clear(); [...down].forEach(c => { down.delete(c); if (c in LOOPS) loopKey(c, false); else letGo(c); }); });
+/* a mouse press never keeps the keyboard to itself */
+addEventListener('pointerup', () => setTimeout(() => { const a = document.activeElement; if (a && a.matches('button, a, input[type=range]')) a.blur(); }));
+/* the key for each slider, printed small beside its name */
+function hints() {
+  const K = {Semicolon: ';', Digit5: '5', Digit6: '6'}, put = (id, k) => { const i = $('#' + id); if (i) { const s = $('span', i.closest('.sl')); if (k) s.dataset.key = k; else delete s.dataset.key; } };
+  put('blend', '← →'); put('both', '[ ]'); decks.forEach(d => DS.forEach(x => put(x[0] + d.n, ''))); Object.keys(EFFECTS).forEach(c => { const id = slot(c); if (id) put(id, K[c] || c.slice(3)); });
+}
 
 blend(0); words(); state(); page(); setInterval(tick, 100); fills(); $('#keptlink').hidden = !kept.length;
 if (location.hash.startsWith('#readymade-')) reopen(location.hash.slice(1));
