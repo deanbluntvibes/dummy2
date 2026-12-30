@@ -6,6 +6,10 @@
 <meta name="claude:search" content="A DJ and VJ mixer for the Dean Blunt Vibes archive of 61 video releases. It opens on one release a day as a stained denim painting. Sliders work on the painting straight away. Press it to play the video, and put another one on top. Also a wall of paintings, stills from every video and a list. Black table layout, plain Arial.">
 <link rel="icon" id="icon" href="canvas/33.jpg">
 <meta name="description" content="61 releases, 9 hours 48 minutes. A new painting every day.">
+<meta property="og:title" content="Dean Blunt Vibes">
+<meta property="og:description" content="61 releases, 9 hours 48 minutes. A new painting every day.">
+<meta property="og:image" content="https://deanbluntvibes.github.io/dummy2/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 body {margin: 10px; background: #fff; color: #000; color-scheme: light; font: 16px/1.3 Arial, Helvetica, sans-serif;}
@@ -50,6 +54,13 @@ p {margin: 0 0 1.1em;}
 .cap.other {right: auto; left: 1.4%;}
 .cap .dbl {font-size: clamp(17px, 2.1vw, 30px); text-shadow: calc(var(--slip, 3px) * -1) calc(var(--slip, 3px) * -.45) 0 var(--ghost, #8a8a8a);}
 @media (max-width: 720px) {.cap {font-size: 0;} .cap .dbl {font-size: 15px;}}
+/* full screen: the real thing where the browser has it, a page-filling version where it does not (iPhone) */
+#stage:fullscreen, #stage.wide {display: flex; align-items: center; justify-content: center; background: #000;}
+#stage.wide {position: fixed; inset: 0; z-index: 99;}
+#stage:fullscreen #screen, #stage.wide #screen {flex: none; width: min(100vw, 177.778vh); width: min(100vw, 177.778dvh);}
+#stage:fullscreen #screen.idle, #stage.wide #screen.idle {width: min(100vw, 133.333vh); width: min(100vw, 133.333dvh);}
+#stage:fullscreen .cap .dbl, #stage.wide .cap .dbl {font-size: clamp(15px, 2.4vw, 46px);}
+#stage.still, #stage.still * {cursor: none !important;}
 /* footnote numbers sit on the picture like page numbers */
 #dots {position: absolute; left: 0; right: 0; bottom: 10px; z-index: 3; display: flex; justify-content: center; gap: 40px; pointer-events: none;}
 .dot {width: 25px; height: 25px; border-radius: 50%; background: #111; color: #fff; font: 700 14px/25px Narrow, Arial, sans-serif; text-align: center;}
@@ -201,7 +212,7 @@ p {margin: 0 0 1.1em;}
 </style>
 <div class="white" id="page"></div>
 
-<script src="data.js"></script>
+<script src="data.js?v=16"></script>
 <script>
 if (typeof RELEASES === 'undefined') document.getElementById('side').textContent = 'This page needs data.js and the canvas, stills and audio folders beside it.';
 else {
@@ -446,8 +457,8 @@ function state() {
   $('#more').hidden = !more; $('#sound').hidden = !n || yt && !(more && u.some(d => d.k === 'yt')); $('#both').step = u.some(d => d.k === 'yt') ? 25 : 1;
   const A = (k, t) => `<button class="b ${k === 'more' && more ? 'on' : ''}" data-act="${k}">${t}</button>`;
   const mk = A('made', 'readymade') + (made ? A('raw', 'back to raw') : '') + (made || n === 2 ? A('keep', said || 'keep it') : '');
-  $('#acts').innerHTML = n === 0 ? A('play', 'play') + A('other', 'another one') + mk + A('more', more ? 'closing' : 'opening') + `<span class="t">${mmss(pick.secs)}</span>`
-    : A('other', n === 1 ? 'another one on top' : 'another one') + (n === 2 ? A('glide', gliding ? 'hold it there' : 'slow bleed') : '') + u.map(d => A('off' + d.n, 'take ' + esc(short(d.r)) + ' off')).join('') + mk + A('more', more ? 'closing' : 'opening');
+  $('#acts').innerHTML = n === 0 ? A('play', 'play') + A('other', 'another one') + mk + A('more', more ? 'closing' : 'opening') + A('full', 'full screen') + `<span class="t">${mmss(pick.secs)}</span>`
+    : A('other', n === 1 ? 'another one on top' : 'another one') + (n === 2 ? A('glide', gliding ? 'hold it there' : 'slow bleed') : '') + u.map(d => A('off' + d.n, 'take ' + esc(short(d.r)) + ' off')).join('') + mk + A('more', more ? 'closing' : 'opening') + A('full', 'full screen');
   side(); fills(); tick();
 }
 /* readymade: every slider at once, by chance. ranges are weighted so the sound never drops out and there is usually a picture left */
@@ -495,7 +506,7 @@ $('#under').addEventListener('click', e => {
   if (b.dataset.pp) decks[b.dataset.pp].toggle();
   else if (k === 'play') open(); else if (k === 'glide') glide(); else if (k === 'made') readymade(); else if (k === 'keep') { if (!said) keepIt(); } else if (k === 'raw') { $('#reset').click(); made = false; state(); } else if (k === 'more') { more = !more; state(); $('#rail').scrollTop = 0; }
   else if (k === 'other') { if (ups().length) put(chance()); else { under = pick; pick = chance(); word = 'or'; startAt = null; state(); } }
-  else if (k) off(+k.slice(3));
+  else if (k && k !== 'full') off(+k.slice(3));
 });
 $('#under').addEventListener('input', e => { const n = e.target.dataset.lp; if (n) { const d = decks[n]; d.loop = null; d.seek(e.target.value / 1000 * d.r.secs); } });
 
@@ -561,6 +572,20 @@ function page() {
   else if (h) { const g = h === 'group-shows'; s = `<h1 class="dbl">${g ? 'group shows' : 'releases'}</h1><p><button class="a" id="fin">${finished ? 'before the opening' : 'after the opening'}</button></p><br><div id="wall" class="${g ? 'show' : ''}${finished ? ' finished' : ''}">${RELEASES.filter(r => !g || r.show).map((r, i) => canvas(r) + (!g && i === 6 ? GOODS : '')).join('')}</div>`; }
   P.innerHTML = s; fills(); tick();
 }
+/* full screen. esc, f, a double click, or a tap on a phone comes back to the controls. the pads' keys keep working in there */
+const stage = $('#stage'), isFull = () => document.fullscreenElement === stage || stage.classList.contains('wide');
+function full(on) {
+  document.activeElement?.blur();
+  if (!on) { stage.classList.remove('wide'); if (document.fullscreenElement) document.exitFullscreen(); return; }
+  const fill = () => stage.classList.add('wide');
+  try { const p = stage.requestFullscreen && stage.requestFullscreen(); if (p) p.catch(fill); else if (!stage.requestFullscreen) fill(); } catch (e) { fill(); }
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-act="full"]')) full(true); });
+stage.addEventListener('dblclick', e => { if (!e.target.closest('#cover')) full(!isFull()); });
+stage.addEventListener('pointerup', e => { if (e.pointerType === 'touch' && isFull() && !e.target.closest('#cover')) { e.preventDefault(); full(false); } });
+let rest = 0; const wake = () => { stage.classList.remove('still'); clearTimeout(rest); if (isFull()) rest = setTimeout(() => stage.classList.add('still'), 2000); };
+stage.addEventListener('pointermove', wake); document.addEventListener('fullscreenchange', wake);
+addEventListener('keydown', e => { if (e.target.tagName === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'Escape' && isFull()) full(false); else if (e.key === 'f') full(!isFull()); });
 const up = () => { if ($('#under').getBoundingClientRect().bottom < 200) $('#top').scrollIntoView(); };
 $('#page').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const r = by[b.dataset.id];
