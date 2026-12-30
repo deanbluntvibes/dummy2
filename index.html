@@ -58,6 +58,7 @@ p {margin: 0 0 1.1em;}
 .line .t {text-align: right;}
 #side {padding-top: 5.6em !important;}
 #side small {font-size: 14px; color: #8f8f8f;}
+#side.open {padding-top: 6px !important;}
 #nav {padding-top: 5em;}
 #nav p {margin-bottom: 1.1em;}
 @media (max-width: 720px) {
@@ -97,22 +98,20 @@ p {margin: 0 0 1.1em;}
 .b.on, .b:active {background: #e3cfdf; color: #000;}
 #start {padding-top: 10px;}
 #start .sl {grid-template-columns: 7.5em minmax(0, 1fr) 7.5em; gap: 10px; font-size: 16px; min-height: 34px; padding-right: 8px;}
-#decks {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); border-top: 1px solid #2c2c2c;}
-.deck {padding: 10px 8px 12px 0;}
-.deck + .deck {border-left: 1px solid #2c2c2c; padding-left: 8px;}
+#more {padding-bottom: 3.4em;}
+.deck {padding: 6px 8px 14px 0; border-bottom: 1px solid #2c2c2c; margin-bottom: 8px;}
 .deck h2 {font: 16px/1.25 Arial, Helvetica, sans-serif; margin: 0 0 8px; display: flex; gap: 10px;}
-.deck h2 .cloth {flex: none; width: 96px; height: 72px;}
+.deck h2 .cloth {flex: none; width: 64px; height: 48px;}
 .row {display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 5px 0;}
 .sl {display: grid; grid-template-columns: 5.8em minmax(0, 1fr) 3em; gap: 0 6px; align-items: center; font-size: 14px;}
 .sl output {text-align: right; font-variant-numeric: tabular-nums;}
-.deck .sl, #vis .sl {min-height: 34px;}
+.deck .sl, #vis .sl {min-height: 32px;}
 .sl.off {opacity: .4;}
 .sl.off input {cursor: default;}
 .t {font-variant-numeric: tabular-nums; font-size: 14px;}
-#vis {display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; padding: 10px 8px 12px 0; border-top: 1px solid #2c2c2c;}
+#vis {padding: 4px 8px 12px 0; border-bottom: 1px solid #2c2c2c;}
 @media (max-width: 720px) {
   .b {min-height: 44px !important;} .sl, .line {min-height: 40px;}
-  #vis {grid-template-columns: 1fr;}
   .sl {grid-template-columns: 4.8em minmax(0, 1fr) 2.6em;}
   #start .sl {grid-template-columns: 5em minmax(0, 1fr) 2.6em;}
 }
@@ -123,9 +122,9 @@ p {margin: 0 0 1.1em;}
     <div id="pads"></div>
     <div id="start"></div>
   </div>
-  <div id="more" hidden><div id="decks"></div><div id="vis"></div></div>
 </td>
 <td id="side">
+  <div id="more" hidden><div id="decks"></div><div id="vis"></div></div>
   <div id="s0"></div>
   <div id="s1"></div>
   <p id="sound" hidden><small></small></p>
@@ -166,7 +165,7 @@ p {margin: 0 0 1.1em;}
 </style>
 <div class="white" id="page"></div>
 
-<script src="data.js"></script>
+<script>document.write('<script src="data.js?' + Math.floor(Date.now() / 6e4) + '"><\/script>')</script>
 <script>
 {
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
@@ -182,6 +181,7 @@ for (const r of RELEASES) {
   if (HAVE_MP3.split(/\s+/).includes(r.code)) r.mp3 = 'audio/' + r.code + '.mp3';
   r.notes = Object.assign({}, r.notes, mine.notes[r.id]);
   if (mine.points && mine.points[r.id]) r.points = mine.points[r.id];
+  if (!r.points) r.points = [0, 1, 2, 3, 4, 5, 6, 7].map(i => Math.round(r.secs * i / 8));
 }
 
 const cloth = r => `background-image:url(canvas/${r.code}.jpg)`;
@@ -364,6 +364,8 @@ const today = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFull
 const daily = d => RELEASES[d * 17 % RELEASES.length];
 let day = today(), pick = daily(day), under = daily(day - 1), word = 'today', more = false;
 setInterval(() => { if (today() === day) return; day = today(); if (word === 'today' && !ups().length) { pick = daily(day); under = daily(day - 1); state(); } }, 20000);
+const phone = matchMedia('(max-width: 720px)'), place = () => { if (phone.matches) $('#under').after($('#more')); else $('#side').prepend($('#more')); };
+place(); phone.addEventListener('change', () => { place(); state(); });
 const ups = () => decks.filter(d => d.up), main = () => decks[val.blend > 50 ? 1 : 0].up ? decks[val.blend > 50 ? 1 : 0] : ups()[0];
 const short = r => /^\d/.test(r.code) ? r.code : r.title.length > 9 ? r.code : r.title;
 const chance = () => { const l = RELEASES.filter(r => r !== pick && !ups().some(d => d.r === r)); return l[Math.floor(Math.random() * l.length)]; };
@@ -377,15 +379,15 @@ function put(r, t = 0, keep) {
 function open() { const v = val.blend, u = under; put(pick); if (v) put(u, 0, v); }
 function off(n) { const d = decks[n]; gliding = 0; d.stop(); d.up = false; const o = ups()[0]; if (o) blend(o.n * 100); else { pick = d.r; word = 'last'; blend(0); } state(); }
 function state() {
-  const u = ups(), n = u.length; $('#screen').classList.toggle('idle', !n); $('#stage').classList.toggle('hold', !!n || more); $('#cover').hidden = !!n; $('#cover2').hidden = !!n; $('#cover').style.cssText = cloth(pick); $('#cover2').style.cssText = cloth(under); look(); $('#cover').setAttribute('aria-label', 'play ' + pick.title);
+  const u = ups(), n = u.length; $('#screen').classList.toggle('idle', !n); $('#stage').classList.toggle('hold', !!n || more && phone.matches); $('#side').classList.toggle('open', more && !phone.matches); $('#cover').hidden = !!n; $('#cover2').hidden = !!n; $('#cover').style.cssText = cloth(pick); $('#cover2').style.cssText = cloth(under); look(); $('#cover').setAttribute('aria-label', 'play ' + pick.title);
   decks.forEach((d, i) => { d.view.hidden = !d.up; $('#d' + i).hidden = !d.up; });
   $('#lines').innerHTML = u.map(d => `<div class="line"><button class="b" data-pp="${d.n}">${d.playing ? 'pause' : 'play'} ${esc(short(d.r))}</button><span class="r"><input type="range" data-lp="${d.n}" min="0" max="1000" value="0" aria-label="position in ${esc(d.r.title)}"></span><span class="t"></span></div>`).join('');
   const pt = n ? main().r : pick; document.body.style.setProperty('--paint', `url(canvas/${pt.code}.jpg)`); $('#icon').href = `canvas/${pick.code}.jpg`;
   $('#pads').innerHTML = n ? u.map((d, j) => padset(d.r, d.n, j)).join('') : padset(pick, -1, 0);
   $('#more').hidden = !more; $('#sound').hidden = !n || yt && !(more && u.some(d => d.k === 'yt')); $('#both').step = u.some(d => d.k === 'yt') ? 25 : 1;
   const A = (k, t) => `<button class="b ${k === 'more' && more ? 'on' : ''}" data-act="${k}">${t}</button>`;
-  $('#acts').innerHTML = n === 0 ? A('play', 'play') + A('other', 'another one') + A('more', more ? 'fewer sliders' : 'more sliders') + `<span class="t">${mmss(pick.secs)}</span>`
-    : A('other', n === 1 ? 'another one on top' : 'another one') + (n === 2 ? A('glide', gliding ? 'hold it there' : 'slow bleed') : '') + u.map(d => A('off' + d.n, 'take ' + esc(short(d.r)) + ' off')).join('') + A('more', more ? 'fewer sliders' : 'more sliders');
+  $('#acts').innerHTML = n === 0 ? A('play', 'play') + A('other', 'another one') + A('more', more ? 'closing' : 'opening') + `<span class="t">${mmss(pick.secs)}</span>`
+    : A('other', n === 1 ? 'another one on top' : 'another one') + (n === 2 ? A('glide', gliding ? 'hold it there' : 'slow bleed') : '') + u.map(d => A('off' + d.n, 'take ' + esc(short(d.r)) + ' off')).join('') + A('more', more ? 'closing' : 'opening');
   side(); fills(); tick();
 }
 $('#cover').onclick = open;
@@ -406,7 +408,7 @@ function side() {
   $('#s0').innerHTML = '';
   u.forEach((d, j) => { const r = d.r; $('#s' + d.n).innerHTML = `<p>${j ? 'on top of it' : 'playing'}:</p>${about(r)}<p>&nbsp;</p>`; });
 }
-function words() { $('#sound small').textContent = yt ? 'Soak, rinse, white cube and edition only work on releases with an mp3.' : 'YouTube can’t load here, so this is a stand-in loop over stills. “play a file here”, under more sliders, takes a real one.'; }
+function words() { $('#sound small').textContent = yt ? 'Soak, rinse, white cube and edition only work on releases with an mp3.' : 'YouTube can’t load here, so this is a stand-in loop over stills. “play a file here”, under opening, takes a real one.'; }
 
 /* ---------- the clock ---------- */
 const fill = i => { const v = (i.value - i.min) / (i.max - i.min); if (i.v !== v) { i.v = v; i.parentNode.style.setProperty('--v', v); } };
