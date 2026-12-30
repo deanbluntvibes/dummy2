@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dean Blunt Vibes</title>
+<meta name="claude:search" content="A DJ and VJ mixer for the Dean Blunt Vibes archive of 61 video releases. It opens on one release a day as a stained denim painting. Sliders work on the painting straight away. Press it to play the video, and put another one on top. Also a wall of paintings, stills from every video and a list. Black table layout, plain Arial.">
+<link rel="icon" id="icon" href="canvas/33.jpg">
+<meta name="description" content="61 releases, 9 hours 48 minutes. A new painting every day.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body {margin: 10px; background: #fff; color: #000; color-scheme: light; font: 16px/1.3 Arial, Helvetica, sans-serif;}
+* {box-sizing: border-box;}
+a, .a {color: #8f8f8f; text-decoration: none; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-align: left;}
+a:hover, .a:hover, .a.on {color: #fff;}
+.white a:hover, .white .a:hover, .white .a.on {color: #000;}
+p {margin: 0 0 1.1em;}
+:focus-visible {outline: 2px solid #4a7dff; outline-offset: 2px;}
+[hidden] {display: none !important;}
+@media (prefers-reduced-motion: reduce) {*, *::before, *::after {animation: none !important; transition: none !important;}}
+</style>
+</head>
+<body>
+
+<style>
+#top {width: 100%; border-collapse: collapse; background: #000; color: #fff;}
+#top td {border: 1px solid #2c2c2c; padding: 0; vertical-align: top;}
+#top tr:first-child td {height: 37px; vertical-align: middle;}
+#main {width: 66%;}
+.sliver {width: 5px;}
+.cloth {position: relative; background-color: #262b3e; background-size: cover; background-position: 0 0;}
+.cloth::after {content: ""; position: absolute; inset: 0; background: url(weave.png); mix-blend-mode: soft-light; pointer-events: none;}
+#screen {position: relative; aspect-ratio: 16/9; overflow: hidden; background: #000; isolation: isolate;}
+#screen.idle {aspect-ratio: 4/3;}
+#cover, #cover2 {position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; cursor: pointer;}
+#cover2 {pointer-events: none;}
+.layer {position: absolute; inset: 0; overflow: hidden; pointer-events: none;}
+.pic {position: absolute; inset: 0; background: #000 no-repeat; background-size: 600% 800%;}
+.yt, .yt iframe {position: absolute; inset: 0; width: 100%; height: 100%; border: 0;}
+#code {position: absolute; left: 0; right: 0; bottom: 3%; text-align: center; color: #fff; font-size: clamp(20px, 5vw, 64px); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none;}
+#under {padding: 14px 0 18px;}
+#acts {display: flex; flex-wrap: wrap; gap: 6px; padding-top: 10px;}
+#acts .t {margin-left: auto; align-self: center; padding-right: 8px;}
+.line {display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 7.5em; gap: 10px; align-items: center; min-height: 34px; padding-right: 8px;}
+.line .t {text-align: right;}
+#side {padding-top: 5.6em !important;}
+#side small {font-size: 14px; color: #8f8f8f;}
+#nav {padding-top: 5em;}
+#nav p {margin-bottom: 1.1em;}
+@media (max-width: 720px) {
+  #top, #top tbody, #top tr, #top td {display: block; width: auto;}
+  #top tr:first-child td:not(:first-child), .sliver, .hole {display: none !important;}
+  #top tr:first-child td {padding-top: 8px;}
+  #side {padding: 1.6em 0 6px !important;}
+  #nav {padding-top: 2em;}
+  .line {grid-template-columns: 5em minmax(0, 1fr) 6.6em;}
+}
+</style>
+<table id="top"><tbody>
+<tr><td id="main">Dean Blunt Vibes</td><td>&nbsp;</td><td class="sliver"></td><td style="width:26px"></td></tr>
+<tr><td>
+  <div id="screen" class="idle">
+    <div class="layer" id="v0"><div class="pic"></div><div class="yt"></div></div>
+    <div class="layer" id="v1"><div class="pic"></div><div class="yt"></div></div>
+    <div id="code" hidden></div>
+    <button id="cover" class="cloth" aria-label="play"></button>
+    <div id="cover2" class="cloth"></div>
+  </div>
+
+<style>
+/* ---------- controls ---------- */
+.r {position: relative; display: block; height: 28px; --f: calc(var(--v, 0) * (100% - 20px) + 10px);}
+.r input {-webkit-appearance: none; appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: none; cursor: ew-resize; touch-action: pan-y;}
+.r input::-webkit-slider-thumb {-webkit-appearance: none; width: 20px; height: 28px; background: none; border: 0;}
+.r input::-moz-range-thumb {width: 20px; height: 28px; background: none; border: 0; border-radius: 0;}
+.r::before {content: ""; position: absolute; inset: 0; pointer-events: none;}
+.b {font: 15px Arial, Helvetica, sans-serif; min-height: 32px; padding: 3px 11px; border: 0; border-radius: 0; cursor: pointer; color: #fff; background: #333;}
+/* raw denim, and the painting soaks in as you drag */
+.r, .b {background: #262b3e url(denim.jpg);}
+.r::before {background: var(--paint) 40% var(--y, 30%) / 125% auto; clip-path: polygon(0 0, calc(var(--f) + 5px) 0, calc(var(--f) - 1px) 22%, calc(var(--f) + 7px) 47%, calc(var(--f) - 3px) 71%, calc(var(--f) + 3px) 100%, 0 100%);}
+.r input::-webkit-slider-thumb {background: linear-gradient(#fff, #fff) center / 2px 100% no-repeat;}
+.r input::-moz-range-thumb {background: linear-gradient(#fff, #fff) center / 2px 100% no-repeat;}
+.b:hover {background: #4a5070;}
+.b.on, .b:active {background: #e3cfdf; color: #000;}
+#start {padding: 0;}
+#start .sl {grid-template-columns: 7.5em minmax(0, 1fr) 7.5em; gap: 10px; font-size: 16px; min-height: 34px; padding-right: 8px;}
+#decks {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); border-top: 1px solid #2c2c2c;}
+.deck {padding: 10px 8px 12px 0;}
+.deck + .deck {border-left: 1px solid #2c2c2c; padding-left: 8px;}
+.deck h2 {font: 16px/1.25 Arial, Helvetica, sans-serif; margin: 0 0 8px; display: flex; gap: 10px;}
+.deck h2 .cloth {flex: none; width: 96px; height: 72px;}
+.row {display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 5px 0;}
+.sl {display: grid; grid-template-columns: 5.8em minmax(0, 1fr) 3em; gap: 0 6px; align-items: center; font-size: 14px;}
+.sl output {text-align: right; font-variant-numeric: tabular-nums;}
+.deck .sl, #vis .sl {min-height: 34px;}
+.sl.off {opacity: .4;}
+.sl.off input {cursor: default;}
+.t {font-variant-numeric: tabular-nums; font-size: 14px;}
+#vis {display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; padding: 10px 8px 12px 0; border-top: 1px solid #2c2c2c;}
+@media (max-width: 720px) {
+  .b {min-height: 44px !important;} .sl, .line {min-height: 40px;}
+  #vis {grid-template-columns: 1fr;}
+  .sl {grid-template-columns: 4.8em minmax(0, 1fr) 2.6em;}
+  #start .sl {grid-template-columns: 5em minmax(0, 1fr) 2.6em;}
+}
+</style>
+  <div id="under">
+    <div id="lines"></div>
+    <div id="start"></div>
+    <div id="acts"></div>
+  </div>
+  <div id="more" hidden><div id="decks"></div><div id="vis"></div></div>
+</td>
+<td id="side">
+  <div id="s0"></div>
+  <div id="s1"></div>
+  <p id="sound" hidden><small></small></p>
+  <div id="nav">
+    <p><a href="#releases">releases</a></p>
+    <p><a href="#group-shows">group shows</a></p>
+    <p><a href="#stills">stills</a></p>
+    <p><a href="#list">list</a></p>
+        <p><a href="https://www.youtube.com/@DeanBluntVibes" target="_blank" rel="noopener">YouTube</a></p>
+  </div>
+</td><td class="sliver"></td><td class="hole"></td></tr>
+<tr><td style="height:12px"></td><td></td><td class="sliver"></td><td class="hole"></td></tr>
+</tbody></table>
+
+<style>
+.white:not(:empty) {padding: 70px 0 120px;}
+.white h1 {font: 16px Arial, Helvetica, sans-serif; margin: 0 0 40px;}
+#wall {display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 64px 56px; align-items: start;}
+#wall.show {grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));}
+@media (max-width: 480px) {#wall:not(.show) {grid-template-columns: 1fr 1fr; gap: 32px 16px;}}
+.canvas {display: block; width: 100%; aspect-ratio: 4/3; border: 0; padding: 0; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,.35);}
+.lab {font-size: 14px; line-height: 1.35; margin: 10px 0 0; overflow-wrap: anywhere;}
+.strip {display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px;}
+@media (max-width: 720px) {.strip {grid-template-columns: 1fr 1fr;}}
+.plate .pic {position: relative; inset: auto; width: 100%; aspect-ratio: 202/113; display: block; border: 0; padding: 0; cursor: pointer;}
+.plate.here .pic {outline: 4px solid #c33;}
+.plate p {font-size: 14px; margin: 4px 0 0; min-height: 1.3em;}
+.veil {display: inline-block; background: #20242f url(denim.jpg); color: transparent; user-select: none; max-width: 100%;}
+.plate.here .veil, .edit .veil {background: none; color: inherit;}
+.plate textarea {width: 100%; font: 14px Arial, Helvetica, sans-serif; height: 3.4em;}
+.rel {margin: 0 0 56px;}
+#tools {margin: 0 0 40px;}
+.scroll {overflow-x: auto;}
+#cat {border-collapse: collapse; font-size: 14px;}
+#cat td {border: 1px solid #ccc; padding: 4px 8px; text-align: left; vertical-align: top;}
+.num {font-variant-numeric: tabular-nums; white-space: nowrap;}
+#out {width: 100%; height: 12em; font: 13px monospace; margin-top: 10px;}
+</style>
+<div class="white" id="page"></div>
+
+<script src="data.js"></script>
+<script>
+{
+const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const by = Object.fromEntries(RELEASES.map(r => [r.id, r]));
+
+/* your notes stay in this browser until you paste them into data.js */
+let mine = {notes: {}};
+try { mine = Object.assign(mine, JSON.parse(localStorage.getItem('dbv') || '{}')); } catch (e) {}
+const keep = () => { try { localStorage.setItem('dbv', JSON.stringify(mine)); } catch (e) {} };
+for (const r of RELEASES) {
+  if (HAVE_MP3.split(/\s+/).includes(r.code)) r.mp3 = 'audio/' + r.code + '.mp3';
+  r.notes = Object.assign({}, r.notes, mine.notes[r.id]);
+}
+
+const cloth = r => `background-image:url(canvas/${r.code}.jpg)`;
+
+/* ---------- stills: 8 sheets, one row per release, six frames across ---------- */
+const still = (r, k) => `background-image:url(stills/${(r.still >> 3) + 1}.jpg);background-position:${k * 20}% ${(r.still % 8) * 100 / 7}%`;
+const frame = (r, t) => Math.max(0, Math.min(5, Math.floor(t / r.secs * 6)));
+
+/* ---------- decks ---------- */
+let ctx, wetRoom, wetEcho;
+const val = {blend: 0};
+const ytReady = new Promise(ok => {
+  window.onYouTubeIframeAPIReady = () => ok(true);
+  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => ok(false);
+  document.head.append(s); setTimeout(() => ok(!!(window.YT && YT.Player)), 6000);
+});
+let yt = false;
+ytReady.then(v => { yt = v; words(); decks.forEach(d => d.r && d.load(d.r, d.pos(), d.playing)); });
+
+function engine() {
+  if (ctx) { ctx.resume(); return; }
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const out = ctx.createDynamicsCompressor(); out.connect(ctx.destination);
+  const len = ctx.sampleRate * 3.5, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+  wetRoom = ctx.createConvolver(); wetRoom.buffer = ir; wetRoom.connect(out);
+  wetEcho = ctx.createDelay(2); wetEcho.delayTime.value = .42; const fb = ctx.createGain(); fb.gain.value = .55; wetEcho.connect(fb).connect(wetEcho); wetEcho.connect(out);
+  for (const d of decks) {
+    d.in = ctx.createGain(); d.lo = ctx.createBiquadFilter(); d.lo.type = 'lowpass'; d.hi = ctx.createBiquadFilter(); d.hi.type = 'highpass';
+    d.g = ctx.createGain(); d.sr = ctx.createGain(); d.se = ctx.createGain();
+    d.in.connect(d.lo).connect(d.hi).connect(d.g).connect(out); d.g.connect(d.sr).connect(wetRoom); d.g.connect(d.se).connect(wetEcho);
+    d.el = new Audio(); ctx.createMediaElementSource(d.el).connect(d.in); d.el.preservesPitch = d.el.webkitPreservesPitch = false; d.el.onended = () => d.next();
+    d.el.onerror = () => { if (d.k !== 'mp3') return; console.warn('missing ' + d.r.mp3); delete d.r.mp3; d.load(d.r, d.at0, d.playing); };
+    d.tune();
+  }
+}
+/* stand-in sound: a slow loop per release, only for where there is no video or file to play */
+const loops = {};
+function loop(r) {
+  const key = r.code; if (loops[key]) return loops[key];
+  let s = [...key + r.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const sr = 22050, beat = 60 / (68 + Math.floor(rnd() * 40)), N = Math.floor(sr * beat * 8), b = ctx.createBuffer(1, N, sr), d = b.getChannelData(0);
+  const root = 82.4 * Math.pow(2, Math.floor(rnd() * 12) / 12), ch = [[1, 1.2, 1.5, 1.8], [1, 1.25, 1.5, 1.875], [1, 1.333, 1.5, 2]][Math.floor(rnd() * 3)], drop = rnd() < .5 ? .8909 : 1.1892, drums = rnd() < .7;
+  for (let n = 0; n < N; n++) { const t = n / sr, half = t < beat * 4 ? 1 : drop, e = Math.min(1, (t % (beat * 4)) * 3, (beat * 4 - t % (beat * 4)) * 6); let v = 0; for (const c of ch) { const f = root * c * half; v += Math.sin(6.283 * f * t) + .6 * Math.sin(6.283 * f * 1.006 * t) + .25 * Math.sin(12.566 * f * t); } d[n] = v * .05 * e; }
+  if (drums) for (let q = 0; q < 16; q++) { const o = Math.floor(q * beat / 2 * sr), kick = q % 8 === 0 || q === 5 || q === 11, snare = q % 8 === 4;
+    for (let n = 0; n < 5000 && o + n < N; n++) { const t = n / sr; if (kick) d[o + n] += .5 * Math.sin(6.283 * (45 * t + 6 * (1 - Math.exp(-t * 30)))) * Math.exp(-t * 14); if (snare) d[o + n] += .2 * (rnd() * 2 - 1) * Math.exp(-t * 22); d[o + n] += .05 * (rnd() * 2 - 1) * Math.exp(-t * 90); } }
+  return loops[key] = b;
+}
+
+class Deck {
+  constructor(n) { this.n = n; this.p = {volume: 100, speed: 100, lows: 0, underwater: 0, room: 0, echo: 0}; this.t0 = 0; this.at0 = 0; this.playing = false; this.up = false; this.loop = null; this.view = $('#v' + n); }
+  kind(r = this.r) { return this.file ? 'file' : r.mp3 ? 'mp3' : yt ? 'yt' : 'tone'; }
+  get rate() { return this.p.speed / 100; }
+  pos() {
+    if (!this.r) return 0; const k = this.k;
+    if ((k === 'file' || k === 'mp3') && this.el) return this.el.currentTime || 0;
+    if (k === 'yt') return this.yp && this.yp.getCurrentTime && this.live ? this.yp.getCurrentTime() || 0 : this.at0;
+    return this.at0 + (this.playing ? (performance.now() - this.t0) / 1000 * this.rate : 0);
+  }
+  load(r, t = 0, go = this.playing) {
+    const changed = r !== this.r; if (changed && this.r) this.file = null;
+    this.stop(); this.r = r; this.loop = null; this.k = this.kind(); this.at0 = t; this.live = false;
+    const pic = $('.pic', this.view), ytb = $('.yt', this.view); pic.hidden = false; ytb.hidden = !yt;
+    if (yt) {
+      if (this.yp && this.yp.cueVideoById) { this.yp.cueVideoById(r.id, t); }
+      else if (!this.yp) { const h = document.createElement('div'); ytb.append(h);
+        this.yp = new YT.Player(h, {videoId: r.id, playerVars: {controls: 0, playsinline: 1, rel: 0, disablekb: 1, start: Math.floor(t)}, events: {
+          onReady: () => { this.tune(); if (this.playing) this.play(); },
+          onStateChange: e => { if (e.data === 1) { this.live = true; pic.hidden = true; if (this.yp.unloadModule) this.yp.unloadModule('captions'); this.tune(); } if (e.data === 0 && this.k === 'yt') this.next(); },
+          onError: () => { $('#sound small').textContent = 'YouTube would not play ' + this.r.title + '.'; }}}); }
+    }
+    if (this.k === 'file' || this.k === 'mp3') { engine(); this.el.src = this.file ? this.file.url : r.mp3; this.el.currentTime = t; this.tune(); }
+    if (go) this.play(); draw(this.n); state(); tick();
+  }
+  play() {
+    if (!this.r) return; engine(); this.playing = true; this.t0 = performance.now();
+    if (yt) { if (this.yp && this.yp.playVideo) this.yp.playVideo(); setTimeout(() => { if (this.playing && !this.live && this.yp && this.yp.playVideo) this.yp.playVideo(); }, 2500); }
+    if (this.k === 'tone') this.tone(); else if (this.k !== 'yt') this.el.play().catch(() => {});
+    draw(this.n);
+  }
+  tone() { this.src && this.src.stop(); const s = this.src = ctx.createBufferSource(); s.buffer = loop(this.r); s.loop = true; s.playbackRate.value = this.rate; s.connect(this.in); s.start(); }
+  stop() { const t = this.pos(); if (this.yp && this.yp.pauseVideo) this.yp.pauseVideo(); if (this.src) { this.src.stop(); this.src = null; } if (this.el) this.el.pause(); this.at0 = t; this.playing = false; }
+  toggle() { if (this.playing) { this.stop(); draw(this.n); } else this.play(); }
+  seek(t) {
+    t = Math.max(0, Math.min(this.r.secs - .5, t)); this.at0 = t; this.t0 = performance.now();
+    if (yt) { if (this.yp && this.yp.seekTo) { this.yp.seekTo(t, true); if (!this.playing) this.yp.pauseVideo(); } }
+    if (this.k === 'tone') { if (this.playing) this.tone(); } else if (this.k !== 'yt') this.el.currentTime = t;
+    tick();
+  }
+  next() { this.load(RELEASES[(RELEASES.indexOf(this.r) + 1) % RELEASES.length], 0, true); }
+  tune() {
+    const p = this.p, x = val.blend / 100 * Math.PI / 2, v = p.volume / 100 * (this.n ? Math.sin(x) : Math.cos(x));
+    if (this.yp && this.yp.setVolume) { if (this.k === 'yt') { this.yp.unMute(); this.yp.setVolume(Math.round(v * 100)); } else this.yp.mute(); this.yp.setPlaybackRate(Math.round(p.speed / 25) / 4); }
+    if (!ctx || !this.g) return; const s = (a, b) => a.setTargetAtTime(b, ctx.currentTime, .03);
+    s(this.g.gain, v); s(this.lo.frequency, 20000 * Math.pow(.012, p.underwater / 100)); s(this.hi.frequency, 10 * Math.pow(120, p.lows / 100));
+    s(this.sr.gain, p.room / 45); s(this.se.gain, p.echo / 110); this.el.playbackRate = this.rate; if (this.src) this.src.playbackRate.value = this.rate;
+  }
+}
+const decks = [new Deck(0), new Deck(1)];
+
+/* ---------- deck canvases ---------- */
+const DS = [['volume', 0, 100, 'weight'], ['speed', 50, 150, 'pace'], ['underwater', 0, 100, 'soak'], ['lows', 0, 100, 'rinse'], ['room', 0, 100, 'white cube'], ['echo', 0, 100, 'edition']];
+const slider = (id, name, min, max, v, extra = '') => `<label class="sl" ${extra}><span>${name}</span><span class="r"><input type="range" id="${id}" min="${min}" max="${max}" value="${v}" data-d="${v}"></span><output>${v}</output></label>`;
+$('#decks').innerHTML = [0, 1].map(n => `<div class="deck" id="d${n}"><h2><span class="cloth"></span><span class="nm"></span></h2>
+<div class="row"><button class="b play">play</button><button class="b" data-j="-1">back</button><button class="b" data-j="1">next</button></div>
+<div class="row"><span class="t">loop</span>${[1, 2, 4, 8].map(s => `<button class="b" data-loop="${s}">${s}s</button>`).join('')}</div>
+${DS.map(([k, a, b, l]) => slider(k + n, l || k, a, b, decks[n].p[k], `data-k="${k}"`)).join('')}
+<div class="row"><label class="a" tabindex="0">play a file here<input type="file" accept="audio/*" hidden></label></div></div>`).join('');
+function draw(n) {
+  const d = decks[n], el = $('#d' + n), r = d.r; if (!r) return;
+  $('h2 .cloth', el).style.cssText = cloth(r); $('.nm', el).textContent = r.title; $('.play', el).textContent = d.playing ? 'pause' : 'play';
+  const pp = $('#lines [data-pp="' + n + '"]'); if (pp) pp.textContent = (d.playing ? 'pause ' : 'play ') + short(r);
+  $$('[data-loop]', el).forEach(b => b.classList.toggle('on', !!d.loop && d.loop[2] === +b.dataset.loop));
+  const few = d.k === 'yt'; $$('.sl', el).forEach(l => { const no = few && !['volume', 'speed'].includes(l.dataset.k); l.classList.toggle('off', no); $('input', l).disabled = no; if (l.dataset.k === 'speed') $('input', l).step = few ? 25 : 1; });
+}
+[0, 1].forEach(n => {
+  const el = $('#d' + n), d = decks[n];
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.classList.contains('play')) d.toggle();
+    else if (b.dataset.j) { let i = RELEASES.indexOf(d.r); do i = (i + +b.dataset.j + RELEASES.length) % RELEASES.length; while (ups().some(u => u !== d && u.r === RELEASES[i])); d.load(RELEASES[i]); }
+    else if (b.dataset.loop) { const s = +b.dataset.loop, t = d.pos(); d.loop = d.loop && d.loop[2] === s ? null : [t, t + s, s]; draw(n); }
+  });
+  el.addEventListener('input', e => {
+    const l = e.target.closest('.sl'); if (!l) return; d.p[l.dataset.k] = +e.target.value; const was = d.pos(); d.at0 = was; d.t0 = performance.now(); $('output', l).textContent = e.target.value; d.tune();
+  });
+  $('[type=file]', el).addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; d.stop(); d.file = {url: URL.createObjectURL(f), name: f.name}; d.load(d.r, 0, true); words(); });
+  $('label.a', el).addEventListener('keydown', e => { if (e.key === 'Enter') $('[type=file]', el).click(); });
+});
+/* ---------- picture ---------- */
+const VS = [['window', 0, 100, 0], ['melt', 0, 100, 0], ['expose', 0, 100, 0, 'bleach'], ['dye', 0, 360, 0], ['photocopy', 0, 100, 0, 'newsprint'], ['negative', 0, 100, 0, 'inside out'], ['cut', 0, 100, 0, 'stitch']];
+VS.forEach(v => val[v[0]] = v[3]); val.mode = 'normal';
+$('#start').innerHTML = slider('blend', 'bleed', 0, 100, 0) + slider('window', 'crop', 0, 100, 0) + slider('both', 'pace', 50, 150, 100) + slider('melt', 'turpentine', 0, 100, 0);
+$('#vis').innerHTML = VS.slice(2).map(([k, a, b, v, l]) => slider(k, l || k, a, b, v)).join('') +
+  `<div class="row"><button class="b" id="mode">over: normal</button><button class="b" id="tc">timecode</button><button class="b" id="reset">back to raw</button></div>`;
+const MODES = ['normal', 'screen', 'multiply', 'difference', 'luminosity'];
+function look() {
+  const f = `brightness(${1 + val.expose / 35}) contrast(${1 + val.photocopy / 12}) grayscale(${val.photocopy / 100}) invert(${val.negative / 100}) ${val.dye ? `sepia(.8) saturate(4) hue-rotate(${val.dye}deg)` : ''} blur(${val.melt / 5}px)`;
+  const x = val.blend / 100, [a, b] = decks.map(d => d.view), two = decks[0].up && decks[1].up, w = two ? val.window / 100 : 0, mix = val.mode !== 'normal';
+  const sw = val.cut && x > 0 && x < 1 ? (Math.floor(performance.now() / (2600 - val.cut * 22)) % 2 ? 1 : 0) : null;
+  $('#cover').style.filter = $('#cover2').style.filter = f; $('#cover2').style.opacity = x; $('#cover2').style.transform = `scale(${1 - val.window / 100 * .82})`; $('#cover2').style.mixBlendMode = val.mode;
+  a.style.filter = b.style.filter = f;
+  a.style.opacity = sw === null || w ? 1 : 1 - sw;
+  b.style.opacity = sw === null ? x : sw;
+  b.style.mixBlendMode = val.mode; b.style.transform = `scale(${1 - w * .82})`;
+}
+for (const box of ['#vis', '#start']) $(box).addEventListener('input', e => {
+  if (e.target.id === 'blend') { gliding = 0; const v = +e.target.value, one = ups().length === 1 && v !== ups()[0].n * 100; blend(v); if (one) put(chance(), 0, v); else if (!ups().length) side(); return; }
+  if (e.target.id === 'both') { $('output', e.target.closest('.sl')).textContent = e.target.value; decks.forEach((d, n) => { const i = $('#speed' + n); i.value = e.target.value; i.dispatchEvent(new Event('input', {bubbles: true})); }); return; }
+  val[e.target.id] = +e.target.value; $('output', e.target.closest('.sl')).textContent = e.target.value; look(); });
+$('#mode').onclick = () => { val.mode = MODES[(MODES.indexOf(val.mode) + 1) % MODES.length]; $('#mode').textContent = 'over: ' + val.mode; look(); };
+$('#tc').onclick = e => { $('#code').hidden = !$('#code').hidden; e.target.classList.toggle('on'); tick(); };
+$('#reset').onclick = () => { val.mode = 'normal'; $('#mode').textContent = 'over: normal'; $$('#top .sl input').forEach(i => { if (i.id === 'blend') return; i.value = i.dataset.d; i.dispatchEvent(new Event('input', {bubbles: true})); }); };
+$$('#top').forEach(t => t.addEventListener('dblclick', e => { if (e.target.matches('.sl input')) { e.target.value = e.target.dataset.d; e.target.dispatchEvent(new Event('input', {bubbles: true})); } }));
+
+/* ---------- blend ---------- */
+let gliding = 0;
+function blend(v) { val.blend = v; $('#blend').value = v; $('output', $('#blend').closest('.sl')).textContent = Math.round(v); decks.forEach(d => d.tune()); look(); }
+function glide() {
+  if (gliding) { gliding = 0; state(); return; }
+  const from = val.blend, to = from <= 50 ? 100 : 0, t0 = performance.now(), me = gliding = t0; decks[to ? 1 : 0].play(); state();
+  const step = () => { if (gliding !== me) return; const k = Math.min(1, (performance.now() - t0) / 12000); blend(from + (to - from) * k); if (k < 1) setTimeout(step, 60); else { gliding = 0; off(to ? 0 : 1); } }; step();
+}
+
+/* ---------- one at a time: a painting, then a video, then another one on top ---------- */
+/* one release a day, by the visitor's own calendar. 17 steps through the 61, so each comes round once before any repeats */
+const today = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+const daily = d => RELEASES[d * 17 % RELEASES.length];
+let day = today(), pick = daily(day), under = daily(day - 1), word = 'today', more = false;
+setInterval(() => { if (today() === day) return; day = today(); if (word === 'today' && !ups().length) { pick = daily(day); under = daily(day - 1); state(); } }, 20000);
+const ups = () => decks.filter(d => d.up), main = () => decks[val.blend > 50 ? 1 : 0].up ? decks[val.blend > 50 ? 1 : 0] : ups()[0];
+const short = r => /^\d/.test(r.code) ? r.code : r.title.length > 9 ? r.code : r.title;
+const chance = () => { const l = RELEASES.filter(r => r !== pick && !ups().some(d => d.r === r)); return l[Math.floor(Math.random() * l.length)]; };
+function put(r, t = 0, keep) {
+  const there = ups().find(d => d.r === r); if (there) { there.seek(t); if (!there.playing) there.play(); return; }
+  const n = ups().length, d = n === 0 ? decks[0] : n === 1 ? decks[decks[0].up ? 1 : 0] : decks[val.blend > 50 ? 0 : 1];
+  d.up = true; if (n === 0) blend(0); else if (n === 1) { blend(keep ?? 50); if (!val.window && keep === undefined) { const w = $('#window'); w.value = 55; w.dispatchEvent(new Event('input', {bubbles: true})); } }
+  d.load(r, t, true); look();
+}
+/* press play with some bleed already on, and both paintings start */
+function open() { const v = val.blend, u = under; put(pick); if (v) put(u, 0, v); }
+function off(n) { const d = decks[n]; gliding = 0; d.stop(); d.up = false; const o = ups()[0]; if (o) blend(o.n * 100); else { pick = d.r; word = 'last'; blend(0); } state(); }
+function state() {
+  const u = ups(), n = u.length; $('#screen').classList.toggle('idle', !n); $('#cover').hidden = !!n; $('#cover2').hidden = !!n; $('#cover').style.cssText = cloth(pick); $('#cover2').style.cssText = cloth(under); look(); $('#cover').setAttribute('aria-label', 'play ' + pick.title);
+  decks.forEach((d, i) => { d.view.hidden = !d.up; $('#d' + i).hidden = !d.up; });
+  $('#lines').innerHTML = u.map(d => `<div class="line"><button class="b" data-pp="${d.n}">${d.playing ? 'pause' : 'play'} ${esc(short(d.r))}</button><span class="r"><input type="range" data-lp="${d.n}" min="0" max="1000" value="0" aria-label="position in ${esc(d.r.title)}"></span><span class="t"></span></div>`).join('');
+  const pt = n ? main().r : pick; document.body.style.setProperty('--paint', `url(canvas/${pt.code}.jpg)`); $('#icon').href = `canvas/${pick.code}.jpg`;
+  $('#more').hidden = !more; $('#sound').hidden = !n || yt && !(more && u.some(d => d.k === 'yt')); $('#both').step = u.some(d => d.k === 'yt') ? 25 : 1;
+  const A = (k, t) => `<button class="b ${k === 'more' && more ? 'on' : ''}" data-act="${k}">${t}</button>`;
+  $('#acts').innerHTML = n === 0 ? A('play', 'play') + A('other', 'another one') + A('more', more ? 'fewer sliders' : 'more sliders') + `<span class="t">${mmss(pick.secs)}</span>`
+    : A('other', n === 1 ? 'another one on top' : 'another one') + (n === 2 ? A('glide', gliding ? 'hold it there' : 'slow bleed') : '') + u.map(d => A('off' + d.n, 'take ' + esc(short(d.r)) + ' off')).join('') + A('more', more ? 'fewer sliders' : 'more sliders');
+  side(); fills(); tick();
+}
+$('#cover').onclick = open;
+$('#under').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const k = b.dataset.act;
+  if (b.dataset.pp) decks[b.dataset.pp].toggle();
+  else if (k === 'play') open(); else if (k === 'glide') glide(); else if (k === 'more') { more = !more; state(); }
+  else if (k === 'other') { if (ups().length) put(chance()); else { under = pick; pick = chance(); word = 'or'; state(); } }
+  else if (k) off(+k.slice(3));
+});
+$('#under').addEventListener('input', e => { const n = e.target.dataset.lp; if (n) { const d = decks[n]; d.loop = null; d.seek(e.target.value / 1000 * d.r.secs); } });
+
+/* ---------- right-hand column ---------- */
+const about = r => `<p><i>${esc(r.title)}</i><br>${r.date}</p>${r.says ? `<p>${esc(r.says)}</p>` : ''}${r.show ? `<p>with ${esc(r.show)}</p>` : ''}`;
+function side() {
+  const u = ups(); $('#s1').innerHTML = '';
+  if (!u.length) { $('#s0').innerHTML = `<p>${word}:</p>${about(pick)}${val.blend ? `<p>&nbsp;</p><p>bleeding in:</p>${about(under)}` : ''}`; return; }
+  $('#s0').innerHTML = '';
+  u.forEach((d, j) => { const r = d.r; $('#s' + d.n).innerHTML = `<p>${j ? 'on top of it' : 'playing'}:</p>${about(r)}<p>&nbsp;</p>`; });
+}
+function words() { $('#sound small').textContent = yt ? 'Soak, rinse, white cube and edition only work on releases with an mp3.' : 'YouTube can’t load here, so this is a stand-in loop over stills. “play a file here”, under more sliders, takes a real one.'; }
+
+/* ---------- the clock ---------- */
+const fill = i => { const v = (i.value - i.min) / (i.max - i.min); if (i.v !== v) { i.v = v; i.parentNode.style.setProperty('--v', v); } };
+function fills() { $$('.r').forEach((e, k) => { e.style.setProperty('--y', (k * 37 + 20) % 90 + '%'); e.style.setProperty('--a', (k % 3 - 1) * .3 + 'deg'); }); $$('.r input').forEach(fill); }
+document.addEventListener('input', e => { if (e.target.type === 'range') fill(e.target); });
+function tick() {
+  $$('.r input').forEach(fill);
+  decks.forEach((d, n) => { const r = d.r; if (!r) return; let t = d.pos(); const el = $('#d' + n);
+    if (d.playing && d.loop && t >= d.loop[1]) { d.at0 = t = d.loop[0]; d.t0 = performance.now(); if (d.k === 'yt') d.yp.seekTo(t, true); else if (d.k !== 'tone') d.el.currentTime = t; else d.tone(); }
+    if (d.playing && d.live && d.k !== 'yt' && d.k !== 'tone' && !(d.sync > performance.now()) && Math.abs(d.yp.getCurrentTime() - t) > .8) { d.sync = performance.now() + 3000; d.yp.seekTo(t + .15, true); }
+    if (d.playing && t >= r.secs - .3 && d.k === 'tone') return d.next();
+    const lp = $('[data-lp="' + n + '"]'); if (lp) { lp.value = t / r.secs * 1000; $('.t', lp.closest('.line')).textContent = mmss(t) + ' / ' + mmss(r.secs); }
+    const p = $('.pic', d.view), s = still(r, frame(r, t)); if (p.dataset.s !== s) { p.style.cssText = s; p.dataset.s = s; }
+  });
+  const d = main(), t = d ? d.pos() : 0; if (d && !$('#code').hidden) $('#code').textContent = [t / 3600, t / 60 % 60, t % 60, t % 1 * 30].map(x => String(Math.floor(x)).padStart(2, '0')).join(';');
+  if (val.cut) look();
+  $$('.plate').forEach(p => p.classList.toggle('here', decks.some(d => d.playing && d.r.id === p.dataset.id && frame(d.r, d.pos()) === +p.dataset.k)));
+}
+
+/* ---------- pages under the mixer ---------- */
+let editing = false;
+
+const canvas = r => `<div><button class="canvas cloth" style="${cloth(r)}" data-id="${r.id}" data-put="0" aria-label="play ${esc(r.title)}"></button><p class="lab"><i>${esc(r.title)}</i><br>${r.date}, ${mmss(r.secs)}${r.show ? '<br>with ' + esc(r.show) : ''}</p></div>`;
+const tools = () => `<p id="tools"><button class="a ${editing ? 'on' : ''}" id="ed">${editing ? 'stop writing' : 'write'}</button> &nbsp; <button class="a" id="cp">copy my changes</button></p>`;
+function page() {
+  const h = location.hash.slice(1), P = $('#page'); let s = ''; P.classList.toggle('edit', editing);
+  $$('#nav a').forEach(a => a.style.color = a.hash === '#' + h ? '#fff' : '');
+  if (h === 'stills') s = `<h1>stills</h1>${tools()}` + RELEASES.map(r => `<div class="rel"><p>${esc(r.title)}</p><div class="strip">${[0, 1, 2, 3, 4, 5].map(k => { const n = r.notes[k] || ''; return `<div class="plate" data-id="${r.id}" data-k="${k}"><button class="pic" style="${still(r, k)}" data-id="${r.id}" data-put="${(k + .5) / 6 * r.secs}" aria-label="play ${esc(r.title)} from here"></button><p>${r.code} / ${mmss((k + .5) / 6 * r.secs)}</p>${editing ? `<textarea aria-label="origin of this image or sound">${esc(n)}</textarea>` : n ? `<p><span class="veil">${esc(n)}</span></p>` : ''}</div>`; }).join('')}</div></div>`).join('');
+  else if (h === 'list') { const S = RELEASES.reduce((a, r) => a + r.secs, 0);
+    s = `<h1>${RELEASES.length} tracks, ${Math.floor(S / 3600)} hours ${Math.round(S % 3600 / 60)} minutes</h1><div class="scroll"><table id="cat"><tbody>` + RELEASES.map(r => `<tr><td class="num">${r.code}</td><td><button class="a" data-id="${r.id}" data-put="0">${esc(r.title)}</button></td><td class="num">${mmss(r.secs)}</td><td class="num">${r.date}</td></tr>`).join('') + '</tbody></table></div>'; }
+  
+  else if (h) { const g = h === 'group-shows'; s = `<h1>${g ? 'group shows' : 'releases'}</h1><div id="wall" class="${g ? 'show' : ''}">${RELEASES.filter(r => !g || r.show).map(canvas).join('')}</div>`; }
+  P.innerHTML = s; fills(); tick();
+}
+const up = () => { if ($('#screen').getBoundingClientRect().bottom < 60) $('#top').scrollIntoView(); };
+$('#page').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const r = by[b.dataset.id];
+  if (b.dataset.put) { put(r, +b.dataset.put); up(); }
+  else if (b.id === 'ed') { editing = !editing; page(); }
+  else if (b.id === 'cp') {
+    const strip = r => { const {code, title, id, date, secs, still, show, says, notes} = r; return JSON.stringify({code, title, id, date, secs, still, show, says, notes: notes && Object.keys(notes).length ? notes : undefined}); };
+    const c = RELEASES.filter(r => mine.notes[r.id]), txt = c.map(r => strip(r) + ',').join('\n'); $('#out')?.remove();
+    $('#tools').insertAdjacentHTML('afterend', '<textarea id="out" readonly aria-label="lines for data.js"></textarea>'); $('#out').value = txt || 'Nothing changed yet. Notes show up here as lines for data.js.'; $('#out').select();
+    if (txt) navigator.clipboard?.writeText(txt).then(() => b.textContent = 'copied. paste over the same lines in data.js', () => {});
+  }
+});
+$('#page').addEventListener('input', e => { const i = e.target;
+  if (i.tagName === 'TEXTAREA' && i.closest('.plate')) { const p = i.closest('.plate'), r = by[p.dataset.id]; r.notes[p.dataset.k] = i.value; if (!i.value) delete r.notes[p.dataset.k]; mine.notes[r.id] = r.notes; keep(); }
+});
+addEventListener('hashchange', () => { page(); if (location.hash) $('#page').scrollIntoView(); });
+addEventListener('keydown', e => { if (/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)) return; if (e.key === ' ') { e.preventDefault(); const d = main(); if (d) d.toggle(); else open(); } });
+
+blend(0); words(); state(); page(); setInterval(tick, 100); fills();
+}
+</script>
+</body>
+</html>
