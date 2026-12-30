@@ -31,6 +31,10 @@ p {margin: 0 0 1.1em;}
 .cloth::after {content: ""; position: absolute; inset: 0; background: url(weave.png); mix-blend-mode: soft-light; pointer-events: none;}
 #screen {position: relative; aspect-ratio: 16/9; overflow: hidden; background: #000; isolation: isolate;}
 #screen.idle {aspect-ratio: 4/3;}
+/* the picture stays at the top while the controls scroll under it. in a short window it shrinks so there is room to reach them */
+#stage {position: sticky; top: 0; z-index: 5; background: #000;}
+#stage.hold #screen {max-width: max(240px, calc((100vh - 330px) * 16 / 9));}
+#stage.hold #screen.idle {max-width: max(240px, calc((100vh - 330px) * 4 / 3));}
 #cover, #cover2 {position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; cursor: pointer;}
 #cover2 {pointer-events: none;}
 .layer {position: absolute; inset: 0; overflow: hidden; pointer-events: none;}
@@ -38,7 +42,17 @@ p {margin: 0 0 1.1em;}
 .yt, .yt iframe {position: absolute; inset: 0; width: 100%; height: 100%; border: 0;}
 #code {position: absolute; left: 0; right: 0; bottom: 3%; text-align: center; color: #fff; font-size: clamp(20px, 5vw, 64px); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none;}
 #under {padding: 14px 0 18px;}
-#acts {display: flex; flex-wrap: wrap; gap: 6px; padding-top: 10px;}
+#pads {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; padding: 10px 8px 0 0;}
+.pads {display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px;}
+.pad {position: relative; height: 50px; border: 0; padding: 0; color: #fff; cursor: pointer; overflow: hidden; background: var(--c) var(--x) var(--w) / 400% 200%; font: 13px Arial, Helvetica, sans-serif; font-variant-numeric: tabular-nums; touch-action: manipulation; user-select: none; -webkit-user-select: none;}
+.pad::before {content: ""; position: absolute; inset: 0; background: url(denim.jpg); opacity: .8; transition: opacity .25s;}
+.pad:hover::before {opacity: .6;}
+.pad.on::before {opacity: 0;}
+.pad:active::before {opacity: 0; transition: none;}
+.pad i, .pad b {position: absolute; bottom: 4px; left: 6px; font-style: normal; font-weight: normal; text-shadow: 0 0 3px #000, 0 0 3px #000;}
+.pad b {left: auto; right: 6px; bottom: auto; top: 4px;}
+@media (hover: none) {.pad b {display: none;} .pad {height: 56px;}}
+#acts {display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px;}
 #acts .t {margin-left: auto; align-self: center; padding-right: 8px;}
 .line {display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 7.5em; gap: 10px; align-items: center; min-height: 34px; padding-right: 8px;}
 .line .t {text-align: right;}
@@ -58,13 +72,13 @@ p {margin: 0 0 1.1em;}
 <table id="top"><tbody>
 <tr><td id="main">Dean Blunt Vibes</td><td>&nbsp;</td><td class="sliver"></td><td style="width:26px"></td></tr>
 <tr><td>
-  <div id="screen" class="idle">
+  <div id="stage"><div id="screen" class="idle">
     <div class="layer" id="v0"><div class="pic"></div><div class="yt"></div></div>
     <div class="layer" id="v1"><div class="pic"></div><div class="yt"></div></div>
     <div id="code" hidden></div>
     <button id="cover" class="cloth" aria-label="play"></button>
     <div id="cover2" class="cloth"></div>
-  </div>
+  </div></div>
 
 <style>
 /* ---------- controls ---------- */
@@ -81,7 +95,7 @@ p {margin: 0 0 1.1em;}
 .r input::-moz-range-thumb {background: linear-gradient(#fff, #fff) center / 2px 100% no-repeat;}
 .b:hover {background: #4a5070;}
 .b.on, .b:active {background: #e3cfdf; color: #000;}
-#start {padding: 0;}
+#start {padding-top: 10px;}
 #start .sl {grid-template-columns: 7.5em minmax(0, 1fr) 7.5em; gap: 10px; font-size: 16px; min-height: 34px; padding-right: 8px;}
 #decks {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); border-top: 1px solid #2c2c2c;}
 .deck {padding: 10px 8px 12px 0;}
@@ -105,8 +119,9 @@ p {margin: 0 0 1.1em;}
 </style>
   <div id="under">
     <div id="lines"></div>
-    <div id="start"></div>
     <div id="acts"></div>
+    <div id="pads"></div>
+    <div id="start"></div>
   </div>
   <div id="more" hidden><div id="decks"></div><div id="vis"></div></div>
 </td>
@@ -160,12 +175,13 @@ const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 6
 const by = Object.fromEntries(RELEASES.map(r => [r.id, r]));
 
 /* your notes stay in this browser until you paste them into data.js */
-let mine = {notes: {}};
+let mine = {notes: {}, points: {}};
 try { mine = Object.assign(mine, JSON.parse(localStorage.getItem('dbv') || '{}')); } catch (e) {}
 const keep = () => { try { localStorage.setItem('dbv', JSON.stringify(mine)); } catch (e) {} };
 for (const r of RELEASES) {
   if (HAVE_MP3.split(/\s+/).includes(r.code)) r.mp3 = 'audio/' + r.code + '.mp3';
   r.notes = Object.assign({}, r.notes, mine.notes[r.id]);
+  if (mine.points && mine.points[r.id]) r.points = mine.points[r.id];
 }
 
 const cloth = r => `background-image:url(canvas/${r.code}.jpg)`;
@@ -250,7 +266,7 @@ class Deck {
   stop() { const t = this.pos(); if (this.yp && this.yp.pauseVideo) this.yp.pauseVideo(); if (this.src) { this.src.stop(); this.src = null; } if (this.el) this.el.pause(); this.at0 = t; this.playing = false; }
   toggle() { if (this.playing) { this.stop(); draw(this.n); } else this.play(); }
   seek(t) {
-    t = Math.max(0, Math.min(this.r.secs - .5, t)); this.at0 = t; this.t0 = performance.now();
+    t = Math.max(0, Math.min(this.r.secs - .5, t)); this.at0 = t; this.t0 = performance.now(); this.sync = this.t0 + 1500;
     if (yt) { if (this.yp && this.yp.seekTo) { this.yp.seekTo(t, true); if (!this.playing) this.yp.pauseVideo(); } }
     if (this.k === 'tone') { if (this.playing) this.tone(); } else if (this.k !== 'yt') this.el.currentTime = t;
     tick();
@@ -321,6 +337,18 @@ $('#tc').onclick = e => { $('#code').hidden = !$('#code').hidden; e.target.class
 $('#reset').onclick = () => { val.mode = 'normal'; $('#mode').textContent = 'over: normal'; $$('#top .sl input').forEach(i => { if (i.id === 'blend') return; i.value = i.dataset.d; i.dispatchEvent(new Event('input', {bubbles: true})); }); };
 $$('#top').forEach(t => t.addEventListener('dblclick', e => { if (e.target.matches('.sl input')) { e.target.value = e.target.dataset.d; e.target.dispatchEvent(new Event('input', {bubbles: true})); } }));
 
+/* ---------- beat pads: 8 good places to jump to in each release. shift and press a pad to put it where the track is now ---------- */
+const KEYS = ['1234qwer', '7890uiop'];
+const padset = (r, n, side) => `<div class="pads" style="--c:url(canvas/${r.code}.jpg)" aria-label="beat pads for ${esc(r.title)}">${r.points.map((p, i) => `<button class="pad" data-pad="${i}" data-deck="${n}" style="--x:${i % 4 * 100 / 3}%;--w:${i > 3 ? 100 : 0}%" aria-label="jump to ${mmss(p)}"><b>${KEYS[side][i]}</b><i>${mmss(p)}</i></button>`).join('')}</div>`;
+function hit(n, i, set) {
+  if (n < 0) { put(pick, pick.points[i]); return; }
+  const d = decks[n]; if (!d.up) return;
+  if (set) { d.r.points[i] = Math.round(d.pos() * 10) / 10; d.r.points.sort((a, b) => a - b); (mine.points = mine.points || {})[d.r.id] = d.r.points; keep(); state(); return; }
+  d.loop = null; d.seek(d.r.points[i]); if (!d.playing) d.play(); draw(n);
+}
+$('#pads').addEventListener('pointerdown', e => { const b = e.target.closest('.pad'); if (b && e.button === 0) { b.skip = true; hit(+b.dataset.deck, +b.dataset.pad, e.shiftKey); } });
+$('#pads').addEventListener('click', e => { const b = e.target.closest('.pad'); if (b && !b.skip && e.detail === 0) hit(+b.dataset.deck, +b.dataset.pad, e.shiftKey); if (b) b.skip = false; });
+
 /* ---------- blend ---------- */
 let gliding = 0;
 function blend(v) { val.blend = v; $('#blend').value = v; $('output', $('#blend').closest('.sl')).textContent = Math.round(v); decks.forEach(d => d.tune()); look(); }
@@ -349,10 +377,11 @@ function put(r, t = 0, keep) {
 function open() { const v = val.blend, u = under; put(pick); if (v) put(u, 0, v); }
 function off(n) { const d = decks[n]; gliding = 0; d.stop(); d.up = false; const o = ups()[0]; if (o) blend(o.n * 100); else { pick = d.r; word = 'last'; blend(0); } state(); }
 function state() {
-  const u = ups(), n = u.length; $('#screen').classList.toggle('idle', !n); $('#cover').hidden = !!n; $('#cover2').hidden = !!n; $('#cover').style.cssText = cloth(pick); $('#cover2').style.cssText = cloth(under); look(); $('#cover').setAttribute('aria-label', 'play ' + pick.title);
+  const u = ups(), n = u.length; $('#screen').classList.toggle('idle', !n); $('#stage').classList.toggle('hold', !!n || more); $('#cover').hidden = !!n; $('#cover2').hidden = !!n; $('#cover').style.cssText = cloth(pick); $('#cover2').style.cssText = cloth(under); look(); $('#cover').setAttribute('aria-label', 'play ' + pick.title);
   decks.forEach((d, i) => { d.view.hidden = !d.up; $('#d' + i).hidden = !d.up; });
   $('#lines').innerHTML = u.map(d => `<div class="line"><button class="b" data-pp="${d.n}">${d.playing ? 'pause' : 'play'} ${esc(short(d.r))}</button><span class="r"><input type="range" data-lp="${d.n}" min="0" max="1000" value="0" aria-label="position in ${esc(d.r.title)}"></span><span class="t"></span></div>`).join('');
   const pt = n ? main().r : pick; document.body.style.setProperty('--paint', `url(canvas/${pt.code}.jpg)`); $('#icon').href = `canvas/${pick.code}.jpg`;
+  $('#pads').innerHTML = n ? u.map((d, j) => padset(d.r, d.n, j)).join('') : padset(pick, -1, 0);
   $('#more').hidden = !more; $('#sound').hidden = !n || yt && !(more && u.some(d => d.k === 'yt')); $('#both').step = u.some(d => d.k === 'yt') ? 25 : 1;
   const A = (k, t) => `<button class="b ${k === 'more' && more ? 'on' : ''}" data-act="${k}">${t}</button>`;
   $('#acts').innerHTML = n === 0 ? A('play', 'play') + A('other', 'another one') + A('more', more ? 'fewer sliders' : 'more sliders') + `<span class="t">${mmss(pick.secs)}</span>`
@@ -390,6 +419,7 @@ function tick() {
     if (d.playing && d.live && d.k !== 'yt' && d.k !== 'tone' && !(d.sync > performance.now()) && Math.abs(d.yp.getCurrentTime() - t) > .8) { d.sync = performance.now() + 3000; d.yp.seekTo(t + .15, true); }
     if (d.playing && t >= r.secs - .3 && d.k === 'tone') return d.next();
     const lp = $('[data-lp="' + n + '"]'); if (lp) { lp.value = t / r.secs * 1000; $('.t', lp.closest('.line')).textContent = mmss(t) + ' / ' + mmss(r.secs); }
+    if (d.up) { let on = -1; r.points.forEach((p, i) => { if (t >= p - .15) on = i; }); $$('.pad[data-deck="' + n + '"]').forEach((b, i) => b.classList.toggle('on', i === on)); }
     const p = $('.pic', d.view), s = still(r, frame(r, t)); if (p.dataset.s !== s) { p.style.cssText = s; p.dataset.s = s; }
   });
   const d = main(), t = d ? d.pos() : 0; if (d && !$('#code').hidden) $('#code').textContent = [t / 3600, t / 60 % 60, t % 60, t % 1 * 30].map(x => String(Math.floor(x)).padStart(2, '0')).join(';');
@@ -412,15 +442,15 @@ function page() {
   else if (h) { const g = h === 'group-shows'; s = `<h1>${g ? 'group shows' : 'releases'}</h1><div id="wall" class="${g ? 'show' : ''}">${RELEASES.filter(r => !g || r.show).map(canvas).join('')}</div>`; }
   P.innerHTML = s; fills(); tick();
 }
-const up = () => { if ($('#screen').getBoundingClientRect().bottom < 60) $('#top').scrollIntoView(); };
+const up = () => { if ($('#under').getBoundingClientRect().bottom < 200) $('#top').scrollIntoView(); };
 $('#page').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const r = by[b.dataset.id];
   if (b.dataset.put) { put(r, +b.dataset.put); up(); }
   else if (b.id === 'ed') { editing = !editing; page(); }
   else if (b.id === 'cp') {
-    const strip = r => { const {code, title, id, date, secs, still, show, says, notes} = r; return JSON.stringify({code, title, id, date, secs, still, show, says, notes: notes && Object.keys(notes).length ? notes : undefined}); };
-    const c = RELEASES.filter(r => mine.notes[r.id]), txt = c.map(r => strip(r) + ',').join('\n'); $('#out')?.remove();
-    $('#tools').insertAdjacentHTML('afterend', '<textarea id="out" readonly aria-label="lines for data.js"></textarea>'); $('#out').value = txt || 'Nothing changed yet. Notes show up here as lines for data.js.'; $('#out').select();
+    const strip = r => { const {code, title, id, date, secs, still, points, show, says, notes} = r; return JSON.stringify({code, title, id, date, secs, still, points, show, says, notes: notes && Object.keys(notes).length ? notes : undefined}); };
+    const c = RELEASES.filter(r => mine.notes[r.id] || mine.points && mine.points[r.id]), txt = c.map(r => strip(r) + ',').join('\n'); $('#out')?.remove();
+    $('#tools').insertAdjacentHTML('afterend', '<textarea id="out" readonly aria-label="lines for data.js"></textarea>'); $('#out').value = txt || 'Nothing changed yet. Notes and moved pads show up here as lines for data.js.'; $('#out').select();
     if (txt) navigator.clipboard?.writeText(txt).then(() => b.textContent = 'copied. paste over the same lines in data.js', () => {});
   }
 });
@@ -428,7 +458,8 @@ $('#page').addEventListener('input', e => { const i = e.target;
   if (i.tagName === 'TEXTAREA' && i.closest('.plate')) { const p = i.closest('.plate'), r = by[p.dataset.id]; r.notes[p.dataset.k] = i.value; if (!i.value) delete r.notes[p.dataset.k]; mine.notes[r.id] = r.notes; keep(); }
 });
 addEventListener('hashchange', () => { page(); if (location.hash) $('#page').scrollIntoView(); });
-addEventListener('keydown', e => { if (/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)) return; if (e.key === ' ') { e.preventDefault(); const d = main(); if (d) d.toggle(); else open(); } });
+addEventListener('keydown', e => { if (e.target.tagName === 'TEXTAREA') return; if (e.key === ' ' && !/INPUT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); const d = main(); if (d) d.toggle(); else open(); }
+  if (!e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) { const k = (/^Digit/.test(e.code) ? e.code.slice(5) : e.key).toLowerCase(), u = ups(); KEYS.forEach((s, j) => { const i = s.indexOf(k); if (i >= 0 && (u[j] || !u.length && !j)) hit(u[j] ? u[j].n : -1, i, e.shiftKey); }); } });
 
 blend(0); words(); state(); page(); setInterval(tick, 100); fills();
 }
