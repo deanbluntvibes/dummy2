@@ -28,6 +28,11 @@ p {margin: 0 0 1.1em;}
 #main {width: 66%;}
 .sliver {width: 5px;}
 .cloth {position: relative; background-color: #262b3e; background-size: cover; background-position: 0 0;}
+#cover, .bare {background: #262b3e url(denim.jpg);}
+#cover canvas {position: absolute; inset: 0; width: 100%; height: 100%;}
+.bare {position: relative;}
+.bare .paint {position: absolute; inset: 0; background-size: cover; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;}
+#wall.finished .paint {visibility: visible !important; -webkit-mask-image: none !important; mask-image: none !important;}
 .cloth::after {content: ""; position: absolute; inset: 0; background: url(weave.png); mix-blend-mode: soft-light; pointer-events: none;}
 #screen {position: relative; aspect-ratio: 16/9; overflow: hidden; background: #000; isolation: isolate;}
 #screen.idle {aspect-ratio: 4/3;}
@@ -38,10 +43,26 @@ p {margin: 0 0 1.1em;}
 #under + #more {position: relative; z-index: 1;}
 #cover, #cover2 {position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; cursor: pointer;}
 #cover2 {pointer-events: none;}
+@font-face {font-family: Narrow; src: url(narrow.woff2) format("woff2"); font-weight: 700; font-display: swap;}
+/* titles are printed twice. the grey copy slips further out of line as the bleed goes up */
+.dbl {display: inline; font: 700 32px/1.12 Narrow, "Arial Narrow", Arial, sans-serif; letter-spacing: -.01em; margin: 0; text-shadow: calc(var(--slip, 3px) * -.45) var(--slip, 3px) 0 var(--ghost, #6e6e6e); overflow-wrap: anywhere;}
+.cap {position: absolute; top: 3%; bottom: 3%; right: 1.4%; z-index: 3; max-width: 46%; writing-mode: vertical-rl; text-orientation: sideways; transform: rotate(180deg); color: #fff; font: 15px/1.15 "Arial Narrow", Arial, sans-serif; pointer-events: none; text-align: left; filter: drop-shadow(0 0 2px #000);}
+.cap.other {right: auto; left: 1.4%;}
+.cap .dbl {font-size: clamp(17px, 2.1vw, 30px); text-shadow: calc(var(--slip, 3px) * -1) calc(var(--slip, 3px) * -.45) 0 var(--ghost, #8a8a8a);}
+@media (max-width: 720px) {.cap {font-size: 0;} .cap .dbl {font-size: 15px;}}
+/* footnote numbers sit on the picture like page numbers */
+#dots {position: absolute; left: 0; right: 0; bottom: 10px; z-index: 3; display: flex; justify-content: center; gap: 40px; pointer-events: none;}
+.dot {width: 25px; height: 25px; border-radius: 50%; background: #111; color: #fff; font: 700 14px/25px Narrow, Arial, sans-serif; text-align: center;}
+.foot {margin: 0 8px 1.1em 0; padding: 10px 0 0; list-style: none; font-size: 14px; line-height: 1.35; color: #9a9a9a; position: relative;}
+.foot::before {content: ""; position: absolute; top: 0; left: 0; width: 8.5em; border-top: 3px dotted #6e6e6e;}
+.foot li {display: grid; grid-template-columns: 2.6em minmax(0, 1fr); padding: 2px 0;}
+.foot li span {visibility: hidden;}
+.foot li.seen span {visibility: visible;}
+.foot li.on {color: #fff;}
 .layer {position: absolute; inset: 0; overflow: hidden; pointer-events: none;}
 .pic {position: absolute; inset: 0; background: #000 no-repeat; background-size: 600% 800%;}
 .yt, .yt iframe {position: absolute; inset: 0; width: 100%; height: 100%; border: 0;}
-#code {position: absolute; left: 0; right: 0; bottom: 3%; text-align: center; color: #fff; font-size: clamp(20px, 5vw, 64px); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none;}
+#code {position: absolute; left: 0; right: 0; bottom: 11%; text-align: center; color: #fff; font-size: clamp(20px, 5vw, 64px); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none;}
 #under {padding: 14px 0 18px;}
 #pads {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; padding: 10px 8px 0 0;}
 .pads {display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px;}
@@ -57,16 +78,22 @@ p {margin: 0 0 1.1em;}
 #acts .t {margin-left: auto; align-self: center; padding-right: 8px;}
 .line {display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 7.5em; gap: 10px; align-items: center; min-height: 34px; padding-right: 8px;}
 .line .t {text-align: right;}
-#side {padding-top: 5.6em !important;}
+/* the right-hand column scrolls by itself */
+#rail {padding-top: 5.6em; position: sticky; top: 0; box-sizing: border-box; max-height: calc(100vh - 58px); overflow: hidden auto; overscroll-behavior: contain;}
+#rail::-webkit-scrollbar {width: 12px;}
+#rail::-webkit-scrollbar-track {background: #262b3e url(denim.jpg);}
+#rail::-webkit-scrollbar-thumb {background: #a9a0ae;}
+#rail::-webkit-scrollbar-thumb:hover {background: #e3cfdf;}
+@supports not selector(::-webkit-scrollbar) {#rail {scrollbar-color: #a9a0ae #262b3e;}}
 #side small {font-size: 14px; color: #8f8f8f;}
-#side.open {padding-top: 6px !important;}
+#rail.open {padding-top: 6px;}
 #nav {padding-top: 5em;}
 #nav p {margin-bottom: 1.1em;}
 @media (max-width: 720px) {
   #top, #top tbody, #top tr, #top td {display: block; width: auto;}
   #top tr:first-child td:not(:first-child), .sliver, .hole {display: none !important;}
   #top tr:first-child td {padding-top: 8px;}
-  #side {padding: 1.6em 0 6px !important;}
+  #rail {padding: 1.6em 0 6px; position: static; max-height: none; overflow: visible;}
   #nav {padding-top: 2em;}
   .line {grid-template-columns: 5em minmax(0, 1fr) 6.6em;}
 }
@@ -77,8 +104,9 @@ p {margin: 0 0 1.1em;}
   <div id="stage"><div id="screen" class="idle">
     <div class="layer" id="v0"><div class="pic"></div><div class="yt"></div></div>
     <div class="layer" id="v1"><div class="pic"></div><div class="yt"></div></div>
+    <div class="cap" id="cap0"></div><div class="cap other" id="cap1"></div><div id="dots"></div>
     <div id="code" hidden></div>
-    <button id="cover" class="cloth" aria-label="play"></button>
+    <button id="cover" class="cloth" aria-label="play"><canvas width="880" height="660"></canvas></button>
     <div id="cover2" class="cloth"></div>
   </div></div>
 
@@ -86,6 +114,7 @@ p {margin: 0 0 1.1em;}
 /* ---------- controls ---------- */
 .r {position: relative; display: block; height: 28px; --f: calc(var(--v, 0) * (100% - 20px) + 10px);}
 .r input {-webkit-appearance: none; appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: none; cursor: ew-resize; touch-action: pan-y;}
+#cover {touch-action: pan-y;}
 .r input::-webkit-slider-thumb {-webkit-appearance: none; width: 20px; height: 28px; background: none; border: 0;}
 .r input::-moz-range-thumb {width: 20px; height: 28px; background: none; border: 0; border-radius: 0;}
 .r::before {content: ""; position: absolute; inset: 0; pointer-events: none;}
@@ -124,7 +153,7 @@ p {margin: 0 0 1.1em;}
     <div id="start"></div>
   </div>
 </td>
-<td id="side">
+<td id="side"><div id="rail">
   <div id="more" hidden><div id="decks"></div><div id="vis"></div></div>
   <div id="s0"></div>
   <div id="s1"></div>
@@ -134,9 +163,10 @@ p {margin: 0 0 1.1em;}
     <p><a href="#group-shows">group shows</a></p>
     <p><a href="#stills">stills</a></p>
     <p><a href="#list">list</a></p>
-        <p><a href="https://www.youtube.com/@DeanBluntVibes" target="_blank" rel="noopener">YouTube</a></p>
+        <p id="keptlink" hidden><a href="#readymades">readymades</a></p>
+    <p><a href="https://www.youtube.com/@DeanBluntVibes" target="_blank" rel="noopener">YouTube</a></p>
   </div>
-</td><td class="sliver"></td><td class="hole"></td></tr>
+</div></td><td class="sliver"></td><td class="hole"></td></tr>
 <tr><td style="height:12px"></td><td></td><td class="sliver"></td><td class="hole"></td></tr>
 </tbody></table>
 
@@ -147,7 +177,12 @@ p {margin: 0 0 1.1em;}
 #wall.show {grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));}
 @media (max-width: 480px) {#wall:not(.show) {grid-template-columns: 1fr 1fr; gap: 32px 16px;}}
 .canvas {display: block; width: 100%; aspect-ratio: 4/3; border: 0; padding: 0; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,.35);}
-.lab {font-size: 14px; line-height: 1.35; margin: 10px 0 0; overflow-wrap: anywhere;}
+.lab {font-size: 14px; line-height: 1.35; margin: 12px 0 0; overflow-wrap: anywhere;}
+.white {--ghost: #b9b9b9; --slip: 3px;}
+.lab .dbl {font-size: 21px;}
+.lab .dbl + br {line-height: 1.9;}
+.white h1.dbl {display: block; font: 700 46px/1.1 Narrow, "Arial Narrow", Arial, sans-serif; margin: 0 0 34px; --slip: 6px;}
+.goods {display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover;}
 .strip {display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px;}
 @media (max-width: 720px) {.strip {grid-template-columns: 1fr 1fr;}}
 .plate .pic {position: relative; inset: auto; width: 100%; aspect-ratio: 202/113; display: block; border: 0; padding: 0; cursor: pointer;}
@@ -176,17 +211,39 @@ const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 6
 const by = Object.fromEntries(RELEASES.map(r => [r.id, r]));
 
 /* your notes stay in this browser until you paste them into data.js */
-let mine = {notes: {}, points: {}};
+let mine = {foot: {}, points: {}};
 try { mine = Object.assign(mine, JSON.parse(localStorage.getItem('dbv') || '{}')); } catch (e) {}
 const keep = () => { try { localStorage.setItem('dbv', JSON.stringify(mine)); } catch (e) {} };
 for (const r of RELEASES) {
   if (HAVE_MP3.split(/\s+/).includes(r.code)) r.mp3 = 'audio/' + r.code + '.mp3';
-  r.notes = Object.assign({}, r.notes, mine.notes[r.id]);
+  if (mine.foot && mine.foot[r.id]) r.foot = mine.foot[r.id];
+  if (!r.foot) r.foot = [];
   if (mine.points && mine.points[r.id]) r.points = mine.points[r.id];
   if (!r.points) r.points = [0, 1, 2, 3, 4, 5, 6, 7].map(i => Math.round(r.secs * i / 8));
 }
 
 const cloth = r => `background-image:url(canvas/${r.code}.jpg)`;
+
+/* ---------- paint. every canvas starts as raw denim. each release keeps a small map of where paint has soaked in ---------- */
+let soak = {}; try { soak = JSON.parse(localStorage.getItem('dbv-paint') || '{}'); } catch (e) {}
+const maps = {}, pics = {}; let soakTimer = 0;
+function map(r) {
+  if (maps[r.id]) return maps[r.id]; const c = maps[r.id] = document.createElement('canvas'); c.width = 96; c.height = 72;
+  if (soak[r.id]) { const i = new Image(); i.onload = () => { c.getContext('2d').drawImage(i, 0, 0); if (r === pick) paintCover(); }; i.src = soak[r.id]; } return c;
+}
+function drop(r, x, y, size, wet = .5) { // x and y from 0 to 1. a few uneven blots, never a clean circle
+  const g = map(r).getContext('2d');
+  for (let i = 0; i < 4; i++) { const px = (x + (Math.random() - .5) * size * 1.5) * 96, py = (y + (Math.random() - .5) * size * .9) * 72, rad = size * 96 * (.45 + Math.random() * .6), f = g.createRadialGradient(px, py, rad * .25, px, py, rad); f.addColorStop(0, `rgba(0,0,0,${wet})`); f.addColorStop(.7, `rgba(0,0,0,${wet * .5})`); f.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = f; g.fillRect(0, 0, 96, 72); }
+  if (!soakTimer) soakTimer = setTimeout(() => { soakTimer = 0; for (const k in maps) soak[k] = maps[k].toDataURL(); try { localStorage.setItem('dbv-paint', JSON.stringify(soak)); } catch (e) {} }, 1500);
+}
+let coverQ = 0;
+function paintCover() {
+  if (coverQ) return; coverQ = requestAnimationFrame(() => { coverQ = 0; const c = $('#cover canvas'), g = c.getContext('2d'), r = pick;
+    if (!pics[r.code]) { pics[r.code] = new Image(); pics[r.code].onload = paintCover; pics[r.code].src = `canvas/${r.code}.jpg`; }
+    const p = pics[r.code]; g.clearRect(0, 0, 880, 660); if (!p.complete || !p.naturalWidth) return;
+    g.imageSmoothingQuality = 'high'; g.globalCompositeOperation = 'source-over'; g.drawImage(map(r), 0, 0, 880, 660); g.globalCompositeOperation = 'source-in'; g.drawImage(p, 0, 0, 880, 660); g.globalCompositeOperation = 'source-over'; });
+}
+const mask = r => { const u = maps[r.id] ? maps[r.id].toDataURL() : soak[r.id]; return u ? `-webkit-mask-image:url(${u});mask-image:url(${u})` : 'visibility:hidden'; };
 
 /* ---------- stills: 8 sheets, one row per release, six frames across ---------- */
 const still = (r, k) => `background-image:url(stills/${(r.still >> 3) + 1}.jpg);background-position:${k * 20}% ${(r.still % 8) * 100 / 7}%`;
@@ -353,7 +410,7 @@ $('#pads').addEventListener('click', e => { const b = e.target.closest('.pad'); 
 
 /* ---------- blend ---------- */
 let gliding = 0;
-function blend(v) { val.blend = v; $('#blend').value = v; $('output', $('#blend').closest('.sl')).textContent = Math.round(v); decks.forEach(d => d.tune()); look(); }
+function blend(v) { val.blend = v; document.body.style.setProperty('--slip', (3 + v * .13).toFixed(1) + 'px'); $('#blend').value = v; $('output', $('#blend').closest('.sl')).textContent = Math.round(v); decks.forEach(d => d.tune()); look(); }
 function glide() {
   if (gliding) { gliding = 0; state(); return; }
   const from = val.blend, to = from <= 50 ? 100 : 0, t0 = performance.now(), me = gliding = t0; decks[to ? 1 : 0].play(); state();
@@ -364,9 +421,9 @@ function glide() {
 /* one release a day, by the visitor's own calendar. 17 steps through the 61, so each comes round once before any repeats */
 const today = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 const daily = d => RELEASES[d * 17 % RELEASES.length];
-let day = today(), pick = daily(day), under = daily(day - 1), word = 'today', more = false;
-setInterval(() => { if (today() === day) return; day = today(); if (word === 'today' && !ups().length) { pick = daily(day); under = daily(day - 1); state(); } }, 20000);
-const phone = matchMedia('(max-width: 720px)'), place = () => { if (phone.matches) $('#under').after($('#more')); else $('#side').prepend($('#more')); };
+let day = today(), pick = daily(day), under = daily(day - 1), word = 'before the opening', more = false;
+setInterval(() => { if (today() === day) return; day = today(); if (word === 'before the opening' && !ups().length) { pick = daily(day); under = daily(day - 1); state(); } }, 20000);
+const phone = matchMedia('(max-width: 720px)'), place = () => { if (phone.matches) $('#under').after($('#more')); else $('#rail').prepend($('#more')); };
 place(); phone.addEventListener('change', () => { place(); state(); });
 const ups = () => decks.filter(d => d.up), main = () => decks[val.blend > 50 ? 1 : 0].up ? decks[val.blend > 50 ? 1 : 0] : ups()[0];
 const short = r => /^\d/.test(r.code) ? r.code : r.title.length > 9 ? r.code : r.title;
@@ -378,37 +435,87 @@ function put(r, t = 0, keep) {
   d.load(r, t, true); look();
 }
 /* press play with some bleed already on, and both paintings start */
-function open() { const v = val.blend, u = under; put(pick); if (v) put(u, 0, v); }
+function open() { const v = val.blend, u = under, s = startAt || [0, 0]; startAt = null; put(pick, s[0]); if (v) put(u, s[1], v); }
 function off(n) { const d = decks[n]; gliding = 0; d.stop(); d.up = false; const o = ups()[0]; if (o) blend(o.n * 100); else { pick = d.r; word = 'last'; blend(0); } state(); }
 function state() {
-  const u = ups(), n = u.length; $('#screen').classList.toggle('idle', !n); $('#side').classList.toggle('open', more && !phone.matches); $('#cover').hidden = !!n; $('#cover2').hidden = !!n; $('#cover').style.cssText = cloth(pick); $('#cover2').style.cssText = cloth(under); look(); $('#cover').setAttribute('aria-label', 'play ' + pick.title);
+  const u = ups(), n = u.length; $('#screen').classList.toggle('idle', !n); $('#rail').classList.toggle('open', more && !phone.matches); $('#cover').hidden = !!n; $('#cover2').hidden = !!n; $('#cover').style.cssText = ''; paintCover(); $('#cover2').style.cssText = cloth(under); look(); $('#cover').setAttribute('aria-label', 'play ' + pick.title);
   decks.forEach((d, i) => { d.view.hidden = !d.up; $('#d' + i).hidden = !d.up; });
   $('#lines').innerHTML = u.map(d => `<div class="line"><button class="b" data-pp="${d.n}">${d.playing ? 'pause' : 'play'} ${esc(short(d.r))}</button><span class="r"><input type="range" data-lp="${d.n}" min="0" max="1000" value="0" aria-label="position in ${esc(d.r.title)}"></span><span class="t"></span></div>`).join('');
   const pt = n ? main().r : pick; document.body.style.setProperty('--paint', `url(canvas/${pt.code}.jpg)`); $('#icon').href = `canvas/${pick.code}.jpg`;
   $('#pads').innerHTML = n ? u.map((d, j) => padset(d.r, d.n, j)).join('') : padset(pick, -1, 0);
   $('#more').hidden = !more; $('#sound').hidden = !n || yt && !(more && u.some(d => d.k === 'yt')); $('#both').step = u.some(d => d.k === 'yt') ? 25 : 1;
   const A = (k, t) => `<button class="b ${k === 'more' && more ? 'on' : ''}" data-act="${k}">${t}</button>`;
-  $('#acts').innerHTML = n === 0 ? A('play', 'play') + A('other', 'another one') + A('more', more ? 'closing' : 'opening') + `<span class="t">${mmss(pick.secs)}</span>`
-    : A('other', n === 1 ? 'another one on top' : 'another one') + (n === 2 ? A('glide', gliding ? 'hold it there' : 'slow bleed') : '') + u.map(d => A('off' + d.n, 'take ' + esc(short(d.r)) + ' off')).join('') + A('more', more ? 'closing' : 'opening');
+  const mk = A('made', 'readymade') + (made ? A('raw', 'back to raw') : '') + (made || n === 2 ? A('keep', said || 'keep it') : '');
+  $('#acts').innerHTML = n === 0 ? A('play', 'play') + A('other', 'another one') + mk + A('more', more ? 'closing' : 'opening') + `<span class="t">${mmss(pick.secs)}</span>`
+    : A('other', n === 1 ? 'another one on top' : 'another one') + (n === 2 ? A('glide', gliding ? 'hold it there' : 'slow bleed') : '') + u.map(d => A('off' + d.n, 'take ' + esc(short(d.r)) + ' off')).join('') + mk + A('more', more ? 'closing' : 'opening');
   side(); fills(); tick();
 }
-$('#cover').onclick = open;
+/* readymade: every slider at once, by chance. ranges are weighted so the sound never drops out and there is usually a picture left */
+let made = false, kept = []; try { kept = JSON.parse(localStorage.getItem('dbv-kept') || '[]'); } catch (e) {}
+const IDS = () => $$('#top .sl input').map(i => i.id), two2 = v => Math.max(0, Math.round(v)).toString(36).padStart(2, '0');
+/* a mix fits in its own address: which releases, where each one is, the layer mode, then every slider in order */
+function address() {
+  const u = ups(), a = u[0] ? u[0].r : pick, b = u[1] ? u[1].r : !u.length && val.blend ? under : null, t = d => d ? two2(Math.floor(d.pos())) : '00', flip = u.length === 1 && u[0].n;
+  return `readymade-${a.code}-${b ? b.code : 0}-${t(u[0])}${t(u[1])}${MODES.indexOf(val.mode)}${IDS().map(id => two2(id === 'blend' && flip ? 0 : $('#' + id).value)).join('')}`;
+}
+const spell = (id, h) => { const m = h.split('-'), n = c => { const r = RELEASES.find(x => x.code === c); return r ? r.code : '?'; }; return `readymade ${id}, ${m[2] !== '0' ? n(m[2]) + ' over ' : ''}${n(m[1])}`; };
+let startAt = null;
+function reopen(h) {
+  const m = h.split('-'), a = RELEASES.find(x => x.code === m[1]), b = RELEASES.find(x => x.code === m[2]), v = m[3] || ''; if (!a) return;
+  ups().forEach(d => { d.stop(); d.up = false; }); pick = a; if (b) under = b; word = 'readymade'; made = true; startAt = [parseInt(v.slice(0, 2), 36) || 0, parseInt(v.slice(2, 4), 36) || 0];
+  val.mode = MODES[+v[4]] || 'normal'; $('#mode').textContent = 'over: ' + val.mode;
+  IDS().forEach((id, i) => { const n = parseInt(v.slice(5 + i * 2, 7 + i * 2), 36), e = $('#' + id); if (isNaN(n) || id === 'both') return; e.value = n; if (id === 'blend') blend(b ? n : 0); else { $('output', e.closest('.sl')).textContent = n; if (e.closest('.deck')) { const d = decks[+id.slice(-1)]; d.p[e.closest('.sl').dataset.k] = n; } else val[id] = n; } });
+  $('#both').value = $('#speed0').value; $('output', $('#both').closest('.sl')).textContent = $('#both').value; look(); state(); $('#top').scrollIntoView();
+}
+function keepIt() {
+  const h = address(), n = (kept.length ? kept[0].n : 0) + 1; kept.unshift({n, h, d: new Date().toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'})});
+  try { localStorage.setItem('dbv-kept', JSON.stringify(kept)); } catch (e) {} $('#keptlink').hidden = false; said = 'kept as ' + spell(n, h); state(); if (location.hash === '#readymades') page(); setTimeout(() => { said = ''; state(); }, 3500);
+}
+let said = '';
+function readymade() {
+  const R = Math.random, few = (max, odds) => R() < odds ? R() * R() * max : 0, n = ups().length;
+  const to = (id, v) => { const i = $('#' + id); if (!i || i.disabled) return; i.value = Math.round(v); i.dispatchEvent(new Event('input', {bubbles: true})); };
+  if (n !== 1) to('blend', 20 + R() * 60);
+  to('window', few(100, .8)); to('both', 60 + R() * 75); to('melt', few(45, .5));
+  to('expose', few(45, .5)); to('dye', R() < .55 ? R() * 360 : 0); to('photocopy', few(100, .45)); to('negative', R() < .3 ? 75 + R() * 25 : few(30, .3)); to('cut', few(80, .3));
+  [0, 1].forEach(d => { to('volume' + d, 60 + R() * 40); to('underwater' + d, few(90, .55)); to('lows' + d, few(80, .4)); to('room' + d, few(90, .55)); to('echo' + d, few(75, .45)); });
+  val.mode = R() < .5 ? 'normal' : MODES[1 + Math.floor(R() * (MODES.length - 1))]; $('#mode').textContent = 'over: ' + val.mode; look();
+  made = true; state();
+}
+{ // move over the canvas and the paint goes in. a press without a drag plays it
+  let from = null, dragged = false;
+  const at = (e, size, wet) => { const b = $('#cover').getBoundingClientRect(); drop(pick, (e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height, size, wet); paintCover(); };
+  $('#cover').addEventListener('pointerdown', e => { from = [e.clientX, e.clientY]; dragged = false; at(e, .1, .7); });
+  $('#cover').addEventListener('pointermove', e => { if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 12) dragged = true; at(e, from ? .1 : .065, from ? .6 : .3); });
+  addEventListener('pointerup', () => { from = null; });
+  $('#cover').onclick = e => { if (dragged && e.detail) { dragged = false; return; } open(); };
+}
 $('#under').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const k = b.dataset.act;
   if (b.dataset.pp) decks[b.dataset.pp].toggle();
-  else if (k === 'play') open(); else if (k === 'glide') glide(); else if (k === 'more') { more = !more; state(); }
-  else if (k === 'other') { if (ups().length) put(chance()); else { under = pick; pick = chance(); word = 'or'; state(); } }
+  else if (k === 'play') open(); else if (k === 'glide') glide(); else if (k === 'made') readymade(); else if (k === 'keep') { if (!said) keepIt(); } else if (k === 'raw') { $('#reset').click(); made = false; state(); } else if (k === 'more') { more = !more; state(); $('#rail').scrollTop = 0; }
+  else if (k === 'other') { if (ups().length) put(chance()); else { under = pick; pick = chance(); word = 'or'; startAt = null; state(); } }
   else if (k) off(+k.slice(3));
 });
 $('#under').addEventListener('input', e => { const n = e.target.dataset.lp; if (n) { const d = decks[n]; d.loop = null; d.seek(e.target.value / 1000 * d.r.secs); } });
 
 /* ---------- right-hand column ---------- */
-const about = r => `<p><i>${esc(r.title)}</i><br>${r.date}</p>${r.says ? `<p>${esc(r.says)}</p>` : ''}${r.show ? `<p>with ${esc(r.show)}</p>` : ''}`;
+const about = r => `<p><span class="dbl">${esc(r.title)}</span></p><p>${r.date}</p>${r.says ? `<p>${esc(r.says)}</p>` : ''}${r.show ? `<p>with ${esc(r.show)}</p>` : ''}`;
+/* a footnote's number is always there. the note itself only appears once that moment has played */
+const heard = new Set(), feet = r => r.foot.length ? `<ol class="foot" data-foot="${r.id}">${r.foot.map((f, i) => `<li class="${heard.has(r.id + i) ? 'seen' : ''}">${i + 1}<span>${esc(f[1])}</span></li>`).join('')}</ol>` : '';
+const caption = r => r ? `<span class="dbl">“${esc(r.title)}”</span>, YouTube, ${r.date.slice(0, 4)}` : '';
 function side() {
   const u = ups(); $('#s1').innerHTML = '';
-  if (!u.length) { $('#s0').innerHTML = `<p>${word}:</p>${about(pick)}${val.blend ? `<p>&nbsp;</p><p>bleeding in:</p>${about(under)}` : ''}`; return; }
+  $('#cap0').innerHTML = caption(u.length ? u[0].r : pick); $('#cap1').innerHTML = caption(u.length ? u[1] && u[1].r : val.blend ? under : null);
+  if (!u.length) { $('#s0').innerHTML = `<p>${esc(word)}:</p>${about(pick)}${val.blend ? `<p>&nbsp;</p><p>bleeding in:</p>${about(under)}` : ''}`; return; }
   $('#s0').innerHTML = '';
-  u.forEach((d, j) => { const r = d.r; $('#s' + d.n).innerHTML = `<p>${j ? 'on top of it' : 'playing'}:</p>${about(r)}<p>&nbsp;</p>`; });
+  u.forEach((d, j) => { const r = d.r; $('#s' + d.n).innerHTML = `<p>${j ? 'on top of it' : 'playing'}:</p>${about(r)}${feet(r)}<p>&nbsp;</p>`; });
+}
+const footAt = (r, t) => { let n = -1; r.foot.forEach((f, i) => { if (t >= f[0] - .3 && t < f[0] + 24) n = i; }); return n; };
+function notes() {
+  let d = ''; ups().forEach(k => { const i = footAt(k.r, k.pos()); if (i >= 0) { d += `<span class="dot">${i + 1}</span>`; if (k.playing) heard.add(k.r.id + i); }
+    $$('[data-foot="' + k.r.id + '"] li').forEach((l, j) => { l.classList.toggle('on', j === i); l.classList.toggle('seen', heard.has(k.r.id + j)); }); });
+  if ($('#dots').innerHTML !== d) $('#dots').innerHTML = d;
 }
 function words() { $('#sound small').textContent = yt ? 'Soak, rinse, white cube and edition only work on releases with an mp3.' : 'YouTube can’t load here, so this is a stand-in loop over stills. “play a file here”, under opening, takes a real one.'; }
 
@@ -416,6 +523,7 @@ function words() { $('#sound small').textContent = yt ? 'Soak, rinse, white cube
 const fill = i => { const v = (i.value - i.min) / (i.max - i.min); if (i.v !== v) { i.v = v; i.parentNode.style.setProperty('--v', v); } };
 function fills() { $$('.r').forEach((e, k) => { e.style.setProperty('--y', (k * 37 + 20) % 90 + '%'); e.style.setProperty('--a', (k % 3 - 1) * .3 + 'deg'); }); $$('.r input').forEach(fill); }
 document.addEventListener('input', e => { if (e.target.type === 'range') fill(e.target); });
+let lastDrop = 0;
 function tick() {
   $$('.r input').forEach(fill);
   decks.forEach((d, n) => { const r = d.r; if (!r) return; let t = d.pos(); const el = $('#d' + n);
@@ -428,44 +536,57 @@ function tick() {
   });
   const d = main(), t = d ? d.pos() : 0; if (d && !$('#code').hidden) $('#code').textContent = [t / 3600, t / 60 % 60, t % 60, t % 1 * 30].map(x => String(Math.floor(x)).padStart(2, '0')).join(';');
   if (val.cut) look();
+  notes();
+  if (performance.now() - lastDrop > 1300) { lastDrop = performance.now(); ups().forEach(d => { if (d.playing) drop(d.r, d.pos() / d.r.secs, .08 + Math.random() * .84, .1, .5); }); }
   $$('.plate').forEach(p => p.classList.toggle('here', decks.some(d => d.playing && d.r.id === p.dataset.id && frame(d.r, d.pos()) === +p.dataset.k)));
 }
 
 /* ---------- pages under the mixer ---------- */
-let editing = false;
+let editing = false, finished = false;
+/* nothing to do with anything. swap fridge.jpg and the words for any product you like */
+const GOODS = '<div><img class="goods" src="fridge.jpg" alt="A white table-top refrigerator"><p class="lab">Table-top refrigerator, 46 litres, white<br>£119.00</p></div>';
 
-const canvas = r => `<div><button class="canvas cloth" style="${cloth(r)}" data-id="${r.id}" data-put="0" aria-label="play ${esc(r.title)}"></button><p class="lab"><i>${esc(r.title)}</i><br>${r.date}, ${mmss(r.secs)}${r.show ? '<br>with ' + esc(r.show) : ''}</p></div>`;
+const canvas = r => `<div><button class="canvas cloth bare" data-id="${r.id}" data-put="0" aria-label="play ${esc(r.title)}"><span class="paint" style="${cloth(r)};${mask(r)}"></span></button><p class="lab"><span class="dbl">${esc(r.title)}</span><br>${r.date}, ${mmss(r.secs)}${r.show ? '<br>with ' + esc(r.show) : ''}</p></div>`;
+const inStill = (r, k) => r.foot.filter(f => frame(r, f[0]) === k);
 const tools = () => `<p id="tools"><button class="a ${editing ? 'on' : ''}" id="ed">${editing ? 'stop writing' : 'write'}</button> &nbsp; <button class="a" id="cp">copy my changes</button></p>`;
 function page() {
   const h = location.hash.slice(1), P = $('#page'); let s = ''; P.classList.toggle('edit', editing);
   $$('#nav a').forEach(a => a.style.color = a.hash === '#' + h ? '#fff' : '');
-  if (h === 'stills') s = `<h1>stills</h1>${tools()}` + RELEASES.map(r => `<div class="rel"><p>${esc(r.title)}</p><div class="strip">${[0, 1, 2, 3, 4, 5].map(k => { const n = r.notes[k] || ''; return `<div class="plate" data-id="${r.id}" data-k="${k}"><button class="pic" style="${still(r, k)}" data-id="${r.id}" data-put="${(k + .5) / 6 * r.secs}" aria-label="play ${esc(r.title)} from here"></button><p>${r.code} / ${mmss((k + .5) / 6 * r.secs)}</p>${editing ? `<textarea aria-label="origin of this image or sound">${esc(n)}</textarea>` : n ? `<p><span class="veil">${esc(n)}</span></p>` : ''}</div>`; }).join('')}</div></div>`).join('');
+  if (h === 'stills') s = `<h1 class="dbl">stills</h1>${tools()}` + RELEASES.map(r => `<div class="rel"><p><span class="dbl" style="font-size:24px">${esc(r.title)}</span></p><div class="strip">${[0, 1, 2, 3, 4, 5].map(k => { const f = inStill(r, k); return `<div class="plate" data-id="${r.id}" data-k="${k}"><button class="pic" style="${still(r, k)}" data-id="${r.id}" data-put="${(k + .5) / 6 * r.secs}" aria-label="play ${esc(r.title)} from here"></button><p>${r.code} / ${mmss((k + .5) / 6 * r.secs)}</p>${editing ? `<textarea aria-label="footnote for this part">${esc(f.map(x => x[1]).join('\n'))}</textarea>` : f.map(x => `<p>${r.foot.indexOf(x) + 1} <span class="veil">${esc(x[1] || '…')}</span></p>`).join('')}</div>`; }).join('')}</div></div>`).join('');
   else if (h === 'list') { const S = RELEASES.reduce((a, r) => a + r.secs, 0);
-    s = `<h1>${RELEASES.length} tracks, ${Math.floor(S / 3600)} hours ${Math.round(S % 3600 / 60)} minutes</h1><div class="scroll"><table id="cat"><tbody>` + RELEASES.map(r => `<tr><td class="num">${r.code}</td><td><button class="a" data-id="${r.id}" data-put="0">${esc(r.title)}</button></td><td class="num">${mmss(r.secs)}</td><td class="num">${r.date}</td></tr>`).join('') + '</tbody></table></div>'; }
+    s = `<h1 class="dbl">list</h1><p>${RELEASES.length} tracks, ${Math.floor(S / 3600)} hours ${Math.round(S % 3600 / 60)} minutes</p><br><div class="scroll"><table id="cat"><tbody>` + RELEASES.map(r => `<tr><td class="num">${r.code}</td><td><button class="a" data-id="${r.id}" data-put="0">${esc(r.title)}</button></td><td class="num">${mmss(r.secs)}</td><td class="num">${r.date}</td></tr>`).join('') + '</tbody></table></div>'; }
   
-  else if (h) { const g = h === 'group-shows'; s = `<h1>${g ? 'group shows' : 'releases'}</h1><div id="wall" class="${g ? 'show' : ''}">${RELEASES.filter(r => !g || r.show).map(canvas).join('')}</div>`; }
+  else if (h === 'readymades') s = `<h1 class="dbl">readymades</h1>` + (kept.map((k, i) => `<div class="rel"><p><span class="dbl" style="font-size:24px">${esc(spell(k.n, k.h))}</span></p><p>${esc(k.d)}</p><p><a href="#${esc(k.h)}">reopen</a> &nbsp; <button class="a" data-link="${i}">copy link</button> &nbsp; <button class="a" data-bin="${i}">throw away</button></p></div>`).join('') || '<p>none kept</p>');
+  else if (h.startsWith('readymade-')) s = '';
+  else if (h) { const g = h === 'group-shows'; s = `<h1 class="dbl">${g ? 'group shows' : 'releases'}</h1><p><button class="a" id="fin">${finished ? 'before the opening' : 'after the opening'}</button></p><br><div id="wall" class="${g ? 'show' : ''}${finished ? ' finished' : ''}">${RELEASES.filter(r => !g || r.show).map((r, i) => canvas(r) + (!g && i === 6 ? GOODS : '')).join('')}</div>`; }
   P.innerHTML = s; fills(); tick();
 }
 const up = () => { if ($('#under').getBoundingClientRect().bottom < 200) $('#top').scrollIntoView(); };
 $('#page').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const r = by[b.dataset.id];
+  if (b.id === 'fin') { finished = !finished; page(); return; }
+  if (b.dataset.link) { const u = location.href.split('#')[0] + '#' + kept[b.dataset.link].h, done = () => { b.textContent = 'copied'; }, no = () => { b.outerHTML = `<input readonly value="${esc(u)}" style="width:100%" aria-label="link">`; }; navigator.clipboard ? navigator.clipboard.writeText(u).then(done, no) : no(); return; }
+  if (b.dataset.bin) { kept.splice(b.dataset.bin, 1); try { localStorage.setItem('dbv-kept', JSON.stringify(kept)); } catch (e) {} page(); return; }
   if (b.dataset.put) { put(r, +b.dataset.put); up(); }
   else if (b.id === 'ed') { editing = !editing; page(); }
   else if (b.id === 'cp') {
-    const strip = r => { const {code, title, id, date, secs, still, points, show, says, notes} = r; return JSON.stringify({code, title, id, date, secs, still, points, show, says, notes: notes && Object.keys(notes).length ? notes : undefined}); };
-    const c = RELEASES.filter(r => mine.notes[r.id] || mine.points && mine.points[r.id]), txt = c.map(r => strip(r) + ',').join('\n'); $('#out')?.remove();
-    $('#tools').insertAdjacentHTML('afterend', '<textarea id="out" readonly aria-label="lines for data.js"></textarea>'); $('#out').value = txt || 'Nothing changed yet. Notes and moved pads show up here as lines for data.js.'; $('#out').select();
+    const strip = r => { const {code, title, id, date, secs, still, points, show, says, foot} = r; return JSON.stringify({code, title, id, date, secs, still, points, show, says, foot}); };
+    const c = RELEASES.filter(r => mine.foot && mine.foot[r.id] || mine.points && mine.points[r.id]), txt = c.map(r => strip(r) + ',').join('\n'); $('#out')?.remove();
+    $('#tools').insertAdjacentHTML('afterend', '<textarea id="out" readonly aria-label="lines for data.js"></textarea>'); $('#out').value = txt || 'Nothing changed yet. Footnotes and moved pads show up here as lines for data.js.'; $('#out').select();
     if (txt) navigator.clipboard?.writeText(txt).then(() => b.textContent = 'copied. paste over the same lines in data.js', () => {});
   }
 });
 $('#page').addEventListener('input', e => { const i = e.target;
-  if (i.tagName === 'TEXTAREA' && i.closest('.plate')) { const p = i.closest('.plate'), r = by[p.dataset.id]; r.notes[p.dataset.k] = i.value; if (!i.value) delete r.notes[p.dataset.k]; mine.notes[r.id] = r.notes; keep(); }
+  if (i.tagName === 'TEXTAREA' && i.closest('.plate')) { const p = i.closest('.plate'), r = by[p.dataset.id]; const k = +p.dataset.k, old = inStill(r, k), lines = i.value ? i.value.split('\n') : []; r.foot = r.foot.filter(f => !old.includes(f)).concat(lines.map((t, j) => [old[j] ? old[j][0] : Math.round((k + .5 + j * .12) / 6 * r.secs), t])).sort((a, b) => a[0] - b[0]); (mine.foot = mine.foot || {})[r.id] = r.foot; keep(); }
 });
-addEventListener('hashchange', () => { page(); if (location.hash) $('#page').scrollIntoView(); });
+addEventListener('hashchange', () => { page(); if (location.hash.startsWith('#readymade-')) reopen(location.hash.slice(1)); else if (location.hash) $('#page').scrollIntoView(); });
 addEventListener('keydown', e => { if (e.target.tagName === 'TEXTAREA') return; if (e.key === ' ' && !/INPUT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); const d = main(); if (d) d.toggle(); else open(); }
   if (!e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) { const k = (/^Digit/.test(e.code) ? e.code.slice(5) : e.key).toLowerCase(), u = ups(); KEYS.forEach((s, j) => { const i = s.indexOf(k); if (i >= 0 && (u[j] || !u.length && !j)) hit(u[j] ? u[j].n : -1, i, e.shiftKey); }); } });
 
-blend(0); words(); state(); page(); setInterval(tick, 100); fills();
+blend(0); words(); state(); page(); setInterval(tick, 100); fills(); $('#keptlink').hidden = !kept.length;
+if (location.hash.startsWith('#readymade-')) reopen(location.hash.slice(1));
+/* a blank canvas on arrival takes three drops by itself */
+if (!soak[pick.id]) [[900, .3, .42, .11], [2100, .66, .3, .08], [3400, .48, .72, .13]].forEach(([ms, x, y, z]) => setTimeout(() => { if (!ups().length) for (let i = 0; i < 9; i++) setTimeout(() => { drop(pick, x, y, z * (.5 + i * .09), .22); paintCover(); }, i * 130); }, ms));
 }
 </script>
 </body>
