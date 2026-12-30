@@ -31,10 +31,11 @@ p {margin: 0 0 1.1em;}
 .cloth::after {content: ""; position: absolute; inset: 0; background: url(weave.png); mix-blend-mode: soft-light; pointer-events: none;}
 #screen {position: relative; aspect-ratio: 16/9; overflow: hidden; background: #000; isolation: isolate;}
 #screen.idle {aspect-ratio: 4/3;}
-/* the picture stays at the top while the controls scroll under it. in a short window it shrinks so there is room to reach them */
-#stage {position: sticky; top: 0; z-index: 5; background: #000;}
-#stage.hold #screen {max-width: max(240px, calc((100vh - 330px) * 16 / 9));}
-#stage.hold #screen.idle {max-width: max(240px, calc((100vh - 330px) * 4 / 3));}
+/* the picture stays where it is, and the controls slide over it as you scroll */
+#stage {position: sticky; top: 0; z-index: 0; background: #000;}
+#under {position: relative; z-index: 1;}
+#under, #under + #more {text-shadow: 0 0 3px #000, 0 0 6px #000;}
+#under + #more {position: relative; z-index: 1;}
 #cover, #cover2 {position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; cursor: pointer;}
 #cover2 {pointer-events: none;}
 .layer {position: absolute; inset: 0; overflow: hidden; pointer-events: none;}
@@ -95,7 +96,7 @@ p {margin: 0 0 1.1em;}
 .r input::-webkit-slider-thumb {background: linear-gradient(#fff, #fff) center / 2px 100% no-repeat;}
 .r input::-moz-range-thumb {background: linear-gradient(#fff, #fff) center / 2px 100% no-repeat;}
 .b:hover {background: #4a5070;}
-.b.on, .b:active {background: #e3cfdf; color: #000;}
+.b.on, .b:active {background: #e3cfdf; color: #000; text-shadow: none;}
 #start {padding-top: 10px;}
 #start .sl {grid-template-columns: 7.5em minmax(0, 1fr) 7.5em; gap: 10px; font-size: 16px; min-height: 34px; padding-right: 8px;}
 #more {padding-bottom: 3.4em;}
@@ -380,7 +381,7 @@ function put(r, t = 0, keep) {
 function open() { const v = val.blend, u = under; put(pick); if (v) put(u, 0, v); }
 function off(n) { const d = decks[n]; gliding = 0; d.stop(); d.up = false; const o = ups()[0]; if (o) blend(o.n * 100); else { pick = d.r; word = 'last'; blend(0); } state(); }
 function state() {
-  const u = ups(), n = u.length; $('#screen').classList.toggle('idle', !n); $('#stage').classList.toggle('hold', !!n || more && phone.matches); $('#side').classList.toggle('open', more && !phone.matches); $('#cover').hidden = !!n; $('#cover2').hidden = !!n; $('#cover').style.cssText = cloth(pick); $('#cover2').style.cssText = cloth(under); look(); $('#cover').setAttribute('aria-label', 'play ' + pick.title);
+  const u = ups(), n = u.length; $('#screen').classList.toggle('idle', !n); $('#side').classList.toggle('open', more && !phone.matches); $('#cover').hidden = !!n; $('#cover2').hidden = !!n; $('#cover').style.cssText = cloth(pick); $('#cover2').style.cssText = cloth(under); look(); $('#cover').setAttribute('aria-label', 'play ' + pick.title);
   decks.forEach((d, i) => { d.view.hidden = !d.up; $('#d' + i).hidden = !d.up; });
   $('#lines').innerHTML = u.map(d => `<div class="line"><button class="b" data-pp="${d.n}">${d.playing ? 'pause' : 'play'} ${esc(short(d.r))}</button><span class="r"><input type="range" data-lp="${d.n}" min="0" max="1000" value="0" aria-label="position in ${esc(d.r.title)}"></span><span class="t"></span></div>`).join('');
   const pt = n ? main().r : pick; document.body.style.setProperty('--paint', `url(canvas/${pt.code}.jpg)`); $('#icon').href = `canvas/${pick.code}.jpg`;
