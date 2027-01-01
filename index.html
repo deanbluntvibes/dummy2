@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Dean Blunt Vibes</title>
+<title>Dean Blunt Vibes Archive</title>
 <meta name="claude:search" content="A DJ and VJ mixer for the Dean Blunt Vibes archive of 61 video releases. It opens on one release a day as a stained denim painting. Sliders work on the painting straight away. Press it to play the video, and put another one on top. Also a wall of paintings, stills from every video and a list. Black table layout, plain Arial.">
 <link rel="icon" id="icon" href="canvas/33.jpg">
-<meta name="description" content="61 releases, 9 hours 48 minutes. A new painting every day.">
-<meta property="og:title" content="Dean Blunt Vibes">
-<meta property="og:description" content="61 releases, 9 hours 48 minutes. A new painting every day.">
+<meta name="description" content="61 videos, 9 hours 48 minutes. A new one every day.">
+<meta property="og:title" content="Dean Blunt Vibes Archive">
+<meta property="og:description" content="61 videos, 9 hours 48 minutes. A new one every day.">
 <meta property="og:image" content="https://deanbluntvibes.github.io/dummy2/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -110,7 +110,7 @@ p {margin: 0 0 1.1em;}
 }
 </style>
 <table id="top"><tbody>
-<tr><td id="main">Dean Blunt Vibes</td><td>&nbsp;</td><td class="sliver"></td><td style="width:26px"></td></tr>
+<tr><td id="main">Dean Blunt Vibes Archive</td><td>&nbsp;</td><td class="sliver"></td><td style="width:26px"></td></tr>
 <tr><td>
   <div id="stage"><div id="screen" class="idle">
     <div class="layer" id="v0"><div class="pic"></div><div class="yt"></div></div>
@@ -176,7 +176,7 @@ p {margin: 0 0 1.1em;}
     <p><a href="#group-shows">group shows</a></p>
     <p><a href="#stills">stills</a></p>
     <p><a href="#list">list</a></p>
-        <p id="keptlink" hidden><a href="#readymades">readymades</a></p>
+        <p id="keptlink" hidden><a href="#saved">saved</a></p>
     <p><a href="https://www.youtube.com/@DeanBluntVibes" target="_blank" rel="noopener">YouTube</a></p>
   </div>
 </div></td><td class="sliver"></td><td class="hole"></td></tr>
@@ -214,7 +214,7 @@ p {margin: 0 0 1.1em;}
 </style>
 <div class="white" id="page"></div>
 
-<script src="data.js?v=16"></script>
+<script src="data.js?v=19"></script>
 <script>
 if (typeof RELEASES === 'undefined') document.getElementById('side').textContent = 'This page needs data.js and the canvas, stills and audio folders beside it.';
 else {
@@ -355,7 +355,7 @@ class Deck {
 const decks = [new Deck(0), new Deck(1)];
 
 /* ---------- deck canvases ---------- */
-const DS = [['volume', 0, 100, 'weight'], ['speed', 50, 150, 'pace'], ['underwater', 0, 100, 'soak'], ['lows', 0, 100, 'rinse'], ['room', 0, 100, 'white cube'], ['echo', 0, 100, 'edition']];
+const DS = [['volume', 0, 100, 'weight'], ['speed', 50, 150, 'pace'], ['underwater', 0, 100, 'soak'], ['lows', 0, 100, 'rinse'], ['room', 0, 100, 'hall'], ['echo', 0, 100, 'repeat']];
 const slider = (id, name, min, max, v, extra = '') => `<label class="sl" ${extra}><span>${name}</span><span class="r"><input type="range" id="${id}" min="${min}" max="${max}" value="${v}" data-d="${v}"></span><output>${v}</output></label>`;
 $('#decks').innerHTML = [0, 1].map(n => `<div class="deck" id="d${n}"><h2><span class="cloth"></span><span class="nm"></span></h2>
 <div class="row"><button class="b play">play</button><button class="b" data-j="-1">back</button><button class="b" data-j="1">next</button></div>
@@ -388,7 +388,7 @@ const VS = [['window', 0, 100, 0], ['melt', 0, 100, 0], ['expose', 0, 100, 0, 'b
 VS.forEach(v => val[v[0]] = v[3]); val.mode = 'normal';
 $('#start').innerHTML = slider('blend', 'bleed', 0, 100, 0) + slider('window', 'crop', 0, 100, 0) + slider('both', 'pace', 50, 150, 100) + slider('melt', 'turpentine', 0, 100, 0);
 $('#vis').innerHTML = VS.slice(2).map(([k, a, b, v, l]) => slider(k, l || k, a, b, v)).join('') +
-  `<div class="row"><button class="b" id="mode">over: normal</button><button class="b" id="tc">timecode</button><button class="b" id="reset">back to raw</button></div>`;
+  `<div class="row"><button class="b" id="mode">over: normal</button><button class="b" id="tc">timecode</button><button class="b" id="reset">reset</button></div>`;
 const MODES = ['normal', 'screen', 'multiply', 'difference', 'luminosity'];
 function look() {
   const f = `brightness(${1 + val.expose / 35}) contrast(${1 + val.photocopy / 12}) grayscale(${val.photocopy / 100}) invert(${val.negative / 100}) ${val.dye ? `sepia(.8) saturate(4) hue-rotate(${val.dye}deg)` : ''} blur(${val.melt / 5}px)`;
@@ -434,8 +434,8 @@ function glide() {
 /* one release a day, by the visitor's own calendar. 17 steps through the 61, so each comes round once before any repeats */
 const today = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 const daily = d => RELEASES[d * 17 % RELEASES.length];
-let day = today(), pick = daily(day), under = daily(day - 1), word = 'before the opening', more = false;
-setInterval(() => { if (today() === day) return; day = today(); if (word === 'before the opening' && !ups().length) { pick = daily(day); under = daily(day - 1); state(); } }, 20000);
+let day = today(), pick = daily(day), under = daily(day - 1), word = 'today', more = false;
+setInterval(() => { if (today() === day) return; day = today(); if (word === 'today' && !ups().length) { pick = daily(day); under = daily(day - 1); state(); } }, 20000);
 const phone = matchMedia('(max-width: 720px)'), place = () => { if (phone.matches) $('#under').after($('#more')); else $('#rail').prepend($('#more')); };
 place(); phone.addEventListener('change', () => { place(); state(); });
 const ups = () => decks.filter(d => d.up), main = () => decks[val.blend > 50 ? 1 : 0].up ? decks[val.blend > 50 ? 1 : 0] : ups()[0];
@@ -458,9 +458,9 @@ function state() {
   $('#pads').innerHTML = n ? u.map((d, j) => padset(d.r, d.n, j)).join('') : padset(pick, -1, 0);
   $('#more').hidden = !more; $('#sound').hidden = !n || yt && !(more && u.some(d => d.k === 'yt')); $('#both').step = u.some(d => d.k === 'yt') ? 25 : 1;
   const A = (k, t) => `<button class="b ${k === 'more' && more ? 'on' : ''}" data-act="${k}">${t}</button>`;
-  const mk = A('made', 'readymade') + (made ? A('raw', 'back to raw') : '') + (made || n === 2 ? A('keep', said || 'keep it') : '');
-  $('#acts').innerHTML = n === 0 ? A('play', 'play') + A('other', 'another one') + mk + A('more', more ? 'closing' : 'opening') + A('full', 'full screen') + `<span class="t">${mmss(pick.secs)}</span>`
-    : A('other', n === 1 ? 'another one on top' : 'another one') + (n === 2 ? A('glide', gliding ? 'hold it there' : 'slow bleed') : '') + u.map(d => A('off' + d.n, 'take ' + esc(short(d.r)) + ' off')).join('') + mk + A('more', more ? 'closing' : 'opening') + A('full', 'full screen');
+  const mk = A('made', 'random') + (made ? A('raw', 'reset') : '') + (made || n === 2 ? A('keep', said || 'save') : '');
+  $('#acts').innerHTML = n === 0 ? A('play', 'play') + A('other', 'another') + mk + A('more', more ? 'less' : 'more') + A('full', 'full screen') + `<span class="t">${mmss(pick.secs)}</span>`
+    : A('other', n === 1 ? 'another on top' : 'another') + (n === 2 ? A('glide', gliding ? 'hold it there' : 'slow bleed') : '') + u.map(d => A('off' + d.n, 'remove ' + esc(short(d.r)))).join('') + mk + A('more', more ? 'less' : 'more') + A('full', 'full screen');
   hints(); side(); fills(); tick();
 }
 /* readymade: every slider at once, by chance. ranges are weighted so the sound never drops out and there is usually a picture left */
@@ -469,20 +469,20 @@ const IDS = () => $$('#top .sl input').map(i => i.id), two2 = v => Math.max(0, M
 /* a mix fits in its own address: which releases, where each one is, the layer mode, then every slider in order */
 function address() {
   const u = ups(), a = u[0] ? u[0].r : pick, b = u[1] ? u[1].r : !u.length && val.blend ? under : null, t = d => d ? two2(Math.floor(d.pos())) : '00', flip = u.length === 1 && u[0].n;
-  return `readymade-${a.code}-${b ? b.code : 0}-${t(u[0])}${t(u[1])}${MODES.indexOf(val.mode)}${IDS().map(id => two2(id === 'blend' && flip ? 0 : $('#' + id).value)).join('')}`;
+  return `saved-${a.code}-${b ? b.code : 0}-${t(u[0])}${t(u[1])}${MODES.indexOf(val.mode)}${IDS().map(id => two2(id === 'blend' && flip ? 0 : $('#' + id).value)).join('')}`;
 }
-const spell = (id, h) => { const m = h.split('-'), n = c => { const r = RELEASES.find(x => x.code === c); return r ? r.code : '?'; }; return `readymade ${id}, ${m[2] !== '0' ? n(m[2]) + ' over ' : ''}${n(m[1])}`; };
+const spell = (id, h) => { const m = h.split('-'), n = c => { const r = RELEASES.find(x => x.code === c); return r ? r.code : '?'; }; return `saved ${id}, ${m[2] !== '0' ? n(m[2]) + ' over ' : ''}${n(m[1])}`; };
 let startAt = null;
 function reopen(h) {
   allOff(false); const m = h.split('-'), a = RELEASES.find(x => x.code === m[1]), b = RELEASES.find(x => x.code === m[2]), v = m[3] || ''; if (!a) return;
-  ups().forEach(d => { d.stop(); d.up = false; }); pick = a; if (b) under = b; word = 'readymade'; made = true; startAt = [parseInt(v.slice(0, 2), 36) || 0, parseInt(v.slice(2, 4), 36) || 0];
+  ups().forEach(d => { d.stop(); d.up = false; }); pick = a; if (b) under = b; word = 'saved'; made = true; startAt = [parseInt(v.slice(0, 2), 36) || 0, parseInt(v.slice(2, 4), 36) || 0];
   val.mode = MODES[+v[4]] || 'normal'; $('#mode').textContent = 'over: ' + val.mode;
   IDS().forEach((id, i) => { const n = parseInt(v.slice(5 + i * 2, 7 + i * 2), 36), e = $('#' + id); if (isNaN(n) || id === 'both') return; e.value = n; if (id === 'blend') blend(b ? n : 0); else { $('output', e.closest('.sl')).textContent = n; if (e.closest('.deck')) { const d = decks[+id.slice(-1)]; d.p[e.closest('.sl').dataset.k] = n; } else val[id] = n; } });
   $('#both').value = $('#speed0').value; $('output', $('#both').closest('.sl')).textContent = $('#both').value; look(); state(); $('#top').scrollIntoView();
 }
 function keepIt() {
   const h = address(), n = (kept.length ? kept[0].n : 0) + 1; kept.unshift({n, h, d: new Date().toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'})});
-  try { localStorage.setItem('dbv-kept', JSON.stringify(kept)); } catch (e) {} $('#keptlink').hidden = false; said = 'kept as ' + spell(n, h); state(); if (location.hash === '#readymades') page(); setTimeout(() => { said = ''; state(); }, 3500);
+  try { localStorage.setItem('dbv-kept', JSON.stringify(kept)); } catch (e) {} $('#keptlink').hidden = false; said = '' + spell(n, h); state(); if (location.hash === '#saved') page(); setTimeout(() => { said = ''; state(); }, 3500);
 }
 let said = '';
 function readymade() {
@@ -522,7 +522,7 @@ function side() {
   $('#cap0').innerHTML = caption(u.length ? u[0].r : pick); $('#cap1').innerHTML = caption(u.length ? u[1] && u[1].r : val.blend ? under : null);
   if (!u.length) { $('#s0').innerHTML = `<p>${esc(word)}:</p>${about(pick)}${val.blend ? `<p>&nbsp;</p><p>bleeding in:</p>${about(under)}` : ''}`; return; }
   $('#s0').innerHTML = '';
-  u.forEach((d, j) => { const r = d.r; $('#s' + d.n).innerHTML = `<p>${j ? 'on top of it' : 'playing'}:</p>${about(r)}${feet(r)}<p>&nbsp;</p>`; });
+  u.forEach((d, j) => { const r = d.r; $('#s' + d.n).innerHTML = `<p>${j ? 'on top' : 'playing'}:</p>${about(r)}${feet(r)}<p>&nbsp;</p>`; });
 }
 const footAt = (r, t) => { let n = -1; r.foot.forEach((f, i) => { if (t >= f[0] - .3 && t < f[0] + 24) n = i; }); return n; };
 function notes() {
@@ -530,7 +530,7 @@ function notes() {
     $$('[data-foot="' + k.r.id + '"] li').forEach((l, j) => { l.classList.toggle('on', j === i); l.classList.toggle('seen', heard.has(k.r.id + j)); }); });
   if ($('#dots').innerHTML !== d) $('#dots').innerHTML = d;
 }
-function words() { $('#sound small').textContent = yt ? 'Soak, rinse, white cube and edition only work on releases with an mp3.' : 'YouTube can’t load here, so this is a stand-in loop over stills. “play a file here”, under opening, takes a real one.'; }
+function words() { $('#sound small').textContent = yt ? 'Soak, rinse, hall and repeat only work on videos with an mp3.' : 'YouTube can’t load here, so this is a stand-in loop over stills. “play a file here”, under more, takes a real one.'; }
 
 /* ---------- the clock ---------- */
 const fill = i => { const v = (i.value - i.min) / (i.max - i.min); if (i.v !== v) { i.v = v; i.parentNode.style.setProperty('--v', v); } };
@@ -556,22 +556,22 @@ function tick() {
 
 /* ---------- pages under the mixer ---------- */
 let editing = false, finished = false;
-/* nothing to do with anything. swap fridge.jpg and the words for any product you like */
-const GOODS = '<div><img class="goods" src="fridge.jpg" alt="A white table-top refrigerator"><p class="lab">Table-top refrigerator, 46 litres, white<br>£119.00</p></div>';
+/* nothing to do with anything. swap flat-file.jpg and the words for any product you like */
+const GOODS = '<div><img class="goods" src="flat-file.jpg" alt="A grey steel flat file"><p class="lab">flat file</p></div>';
 
 const canvas = r => `<div><button class="canvas cloth bare" data-id="${r.id}" data-put="0" aria-label="play ${esc(r.title)}"><span class="paint" style="${cloth(r)};${mask(r)}"></span></button><p class="lab"><span class="dbl">${esc(r.title)}</span><br>${r.date}, ${mmss(r.secs)}${r.show ? '<br>with ' + esc(r.show) : ''}</p></div>`;
 const inStill = (r, k) => r.foot.filter(f => frame(r, f[0]) === k);
 const tools = () => `<p id="tools"><button class="a ${editing ? 'on' : ''}" id="ed">${editing ? 'stop writing' : 'write'}</button> &nbsp; <button class="a" id="cp">copy my changes</button></p>`;
 function page() {
-  const h = location.hash.slice(1), P = $('#page'); let s = ''; P.classList.toggle('edit', editing);
+  const h = ({holdings: 'releases', 'finding-aid': 'list', 'special-collections': 'group-shows', readymades: 'saved', accessions: 'saved'})[location.hash.slice(1)] || location.hash.slice(1), P = $('#page'); let s = ''; P.classList.toggle('edit', editing);
   $$('#nav a').forEach(a => a.style.color = a.hash === '#' + h ? '#fff' : '');
   if (h === 'stills') s = `<h1 class="dbl">stills</h1>${tools()}` + RELEASES.map(r => `<div class="rel"><p><span class="dbl" style="font-size:24px">${esc(r.title)}</span></p><div class="strip">${[0, 1, 2, 3, 4, 5].map(k => { const f = inStill(r, k); return `<div class="plate" data-id="${r.id}" data-k="${k}"><button class="pic" style="${still(r, k)}" data-id="${r.id}" data-put="${(k + .5) / 6 * r.secs}" aria-label="play ${esc(r.title)} from here"></button><p>${r.code} / ${mmss((k + .5) / 6 * r.secs)}</p>${editing ? `<textarea aria-label="footnote for this part">${esc(f.map(x => x[1]).join('\n'))}</textarea>` : f.map(x => `<p>${r.foot.indexOf(x) + 1} <span class="veil">${esc(x[1] || '…')}</span></p>`).join('')}</div>`; }).join('')}</div></div>`).join('');
   else if (h === 'list') { const S = RELEASES.reduce((a, r) => a + r.secs, 0);
-    s = `<h1 class="dbl">list</h1><p>${RELEASES.length} tracks, ${Math.floor(S / 3600)} hours ${Math.round(S % 3600 / 60)} minutes</p><br><div class="scroll"><table id="cat"><tbody>` + RELEASES.map(r => `<tr><td class="num">${r.code}</td><td><button class="a" data-id="${r.id}" data-put="0">${esc(r.title)}</button></td><td class="num">${mmss(r.secs)}</td><td class="num">${r.date}</td></tr>`).join('') + '</tbody></table></div>'; }
+    s = `<h1 class="dbl">list</h1><p>${RELEASES.length} videos, ${Math.floor(S / 3600)} hours ${Math.round(S % 3600 / 60)} minutes</p><br><div class="scroll"><table id="cat"><tbody>` + RELEASES.map(r => `<tr><td class="num">${r.code}</td><td><button class="a" data-id="${r.id}" data-put="0">${esc(r.title)}</button></td><td class="num">${mmss(r.secs)}</td><td class="num">${r.date}</td></tr>`).join('') + '</tbody></table></div>'; }
   
-  else if (h === 'readymades') s = `<h1 class="dbl">readymades</h1>` + (kept.map((k, i) => `<div class="rel"><p><span class="dbl" style="font-size:24px">${esc(spell(k.n, k.h))}</span></p><p>${esc(k.d)}</p><p><a href="#${esc(k.h)}">reopen</a> &nbsp; <button class="a" data-link="${i}">copy link</button> &nbsp; <button class="a" data-bin="${i}">throw away</button></p></div>`).join('') || '<p>none kept</p>');
-  else if (h.startsWith('readymade-')) s = '';
-  else if (h) { const g = h === 'group-shows'; s = `<h1 class="dbl">${g ? 'group shows' : 'releases'}</h1><p><button class="a" id="fin">${finished ? 'before the opening' : 'after the opening'}</button></p><br><div id="wall" class="${g ? 'show' : ''}${finished ? ' finished' : ''}">${RELEASES.filter(r => !g || r.show).map((r, i) => canvas(r) + (!g && i === 6 ? GOODS : '')).join('')}</div>`; }
+  else if (h === 'saved') s = `<h1 class="dbl">saved</h1>` + (kept.map((k, i) => `<div class="rel"><p><span class="dbl" style="font-size:24px">${esc(spell(k.n, k.h))}</span></p><p>${esc(k.d)}</p><p><a href="#${esc(k.h)}">open</a> &nbsp; <button class="a" data-link="${i}">copy link</button> &nbsp; <button class="a" data-bin="${i}">delete</button></p></div>`).join('') || '<p>nothing saved</p>');
+  else if (/^(saved|accession|readymade)-/.test(h)) s = '';
+  else if (h) { const g = h === 'group-shows'; s = `<h1 class="dbl">${g ? 'group shows' : 'releases'}</h1><p><button class="a" id="fin">${finished ? 'show heard' : 'show all'}</button></p><br><div id="wall" class="${g ? 'show' : ''}${finished ? ' finished' : ''}">${RELEASES.filter(r => !g || r.show).map((r, i) => canvas(r) + (!g && i === 6 ? GOODS : '')).join('')}</div>`; }
   P.innerHTML = s; fills(); tick();
 }
 /* full screen. esc, enter, a double click, or a tap on a phone comes back to the controls. the pads' keys keep working in there */
@@ -605,7 +605,7 @@ $('#page').addEventListener('click', e => {
 $('#page').addEventListener('input', e => { const i = e.target;
   if (i.tagName === 'TEXTAREA' && i.closest('.plate')) { const p = i.closest('.plate'), r = by[p.dataset.id]; const k = +p.dataset.k, old = inStill(r, k), lines = i.value ? i.value.split('\n') : []; r.foot = r.foot.filter(f => !old.includes(f)).concat(lines.map((t, j) => [old[j] ? old[j][0] : Math.round((k + .5 + j * .12) / 6 * r.secs), t])).sort((a, b) => a[0] - b[0]); (mine.foot = mine.foot || {})[r.id] = r.foot; keep(); }
 });
-addEventListener('hashchange', () => { page(); if (location.hash.startsWith('#readymade-')) reopen(location.hash.slice(1)); else if (location.hash) $('#page').scrollIntoView(); });
+addEventListener('hashchange', () => { page(); if (location.hash.match(/^#(saved|accession|readymade)-/)) reopen(location.hash.slice(1)); else if (location.hash) $('#page').scrollIntoView(); });
 /* ---------- the keyboard, played by position on a US layout ----------
    left hand is the first release, right hand is the one on top. hold an effect and it comes in, let go and it springs back.
    with shift it stays on until you press it again. up and down change how hard the held one hits */
@@ -688,7 +688,7 @@ function hints() {
 }
 
 blend(0); words(); state(); page(); setInterval(tick, 100); fills(); $('#keptlink').hidden = !kept.length;
-if (location.hash.startsWith('#readymade-')) reopen(location.hash.slice(1));
+if (location.hash.match(/^#(saved|accession|readymade)-/)) reopen(location.hash.slice(1));
 /* a blank canvas on arrival takes three drops by itself */
 if (!soak[pick.id]) [[900, .3, .42, .11], [2100, .66, .3, .08], [3400, .48, .72, .13]].forEach(([ms, x, y, z]) => setTimeout(() => { if (!ups().length) for (let i = 0; i < 9; i++) setTimeout(() => { drop(pick, x, y, z * (.5 + i * .09), .22); paintCover(); }, i * 130); }, ms));
 }
